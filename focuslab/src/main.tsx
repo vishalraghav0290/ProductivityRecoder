@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
+import "./welcome.css";
 import {
   date,
   key,
@@ -25,7 +26,7 @@ import {
   type View,
   type Habit,
 } from "./calendar";
-import { load, migrate, type Data } from "./storage";
+import { migrate, type Data } from "./storage";
 import { Appearance, Badge, Editor } from "./Editor";
 import { Chart, weekday } from "./Chart";
 import { Landscape } from "./Landscape";
@@ -43,7 +44,14 @@ function title(days: string[]) {
     year: "numeric",
   }).formatRange(date(first), date(last));
 }
-function App() {
+import { remembered, Welcome, Avatar, type Session } from "./Profile";
+function App({
+  session: { initial, profile },
+  leave,
+}: {
+  session: Session;
+  leave: () => void;
+}) {
   const [today, setToday] = useState(now);
   const [selected, select] = useState<string | null>(null);
   const anchor = selected ?? today;
@@ -142,6 +150,9 @@ function App() {
     >
       <header>
         <nav>
+          <button aria-label="Return to profiles" onClick={leave}>
+            <Avatar seed={profile.seed} />
+          </button>
           <div className="brand">
             <span>
               <Check strokeWidth={3} />
@@ -502,11 +513,26 @@ function App() {
     </div>
   );
 }
-let initial: ReturnType<typeof load>;
+function Root({ current }: { current: ReturnType<typeof remembered> }) {
+  const [session, enter] = useState<Session>();
+  const [last, remember] = useState(current);
+  return session ? (
+    <App
+      session={session}
+      leave={() => {
+        remember(session.profile);
+        enter(undefined);
+      }}
+    />
+  ) : (
+    <Welcome current={last} enter={enter} />
+  );
+}
 try {
-  initial = load(now());
-  createRoot(document.getElementById("root")!).render(<App />);
+  createRoot(document.getElementById("root")!).render(
+    <Root current={remembered()} />,
+  );
 } catch {
   document.getElementById("root")!.textContent =
-    "Unable to read saved habits. Check browser storage permissions. Existing data has not been overwritten.";
+    "Unable to load profiles. Check browser storage permissions.";
 }

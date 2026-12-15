@@ -1,0 +1,157 @@
+.welcome {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  justify-items: center;
+  padding: 36px 20px;
+  background:
+    radial-gradient(ellipse at 10% 85%, #e0ebe6, transparent 54%),
+    radial-gradient(ellipse at 88% 12%, #e3e8f1, transparent 55%), #f7f8f7;
+  color: #222b30;
+  font:
+    500 15px "DM Sans Variable",
+    sans-serif;
+}
+.wordmark {
+  font-weight: 720;
+  letter-spacing: -0.05em;
+  font-size: 20px;
+}
+.avatar {
+  display: block;
+  width: 32px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.entry,
+.chooser {
+  width: min(320px, 100%);
+  text-align: center;
+  margin: 36px auto;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+}
+.welcome .entry {
+  background: none;
+  padding: 0;
+}
+.portrait {
+  position: relative;
+  margin-bottom: 6px;
+}
+.portrait img {
+  width: 126px;
+  box-shadow:
+    0 0 0 5px #ffffffb0,
+    0 15px 40px #17332613;
+}
+.portrait button {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: white;
+  box-shadow: 0 3px 13px #1121351c;
+}
+.welcome h1 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+.entry > div {
+  max-width: 100%;
+}
+.welcome p {
+  color: #596466;
+  margin-bottom: 5px;
+  text-align: center;
+}
+.welcome input {
+  border: 1px solid #172e381a;
+  border-radius: 12px;
+  padding: 14px;
+  width: 100%;
+  background: #ffffffbd;
+  text-align: center;
+  font-size: 16px;
+}
+.welcome .continue {
+  background: #222d2b;
+  color: white;
+  min-height: 48px;
+  border-radius: 12px;
+  width: 100%;
+  font-size: 16px;
+  gap: 12px;
+}
+.welcome .continue:hover:enabled {
+  background: #34463f;
+  color: white;
+}
+.links {
+  display: flex;
+  gap: 8px;
+  margin-top: -10px;
+}
+.links button,
+.privacy,
+.chooser p {
+  font-size: 13px;
+  color: #57615f;
+  font-weight: 500;
+}
+.welcome button:not(.continue):hover {
+  color: #1e2d29;
+  text-decoration: underline;
+}
+.chooser {
+  padding: 24px 18px;
+  border-radius: 18px;
+  gap: 12px;
+  background: #ffffff9c;
+  border: 1px solid #fff;
+  backdrop-filter: blur(14px);
+}
+.chooser h1 {
+  font-size: 23px;
+}
+.chooser button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.chooser button svg:last-child {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entering .entry {
+    animation: depart 0.4s ease-in forwards;
+    pointer-events: none;
+  }
+  .entry,
+  .chooser,
+  .app main {
+    animation: arrive 0.32s ease-out;
+  }
+  @keyframes depart {
+    to {
+      transform: translateY(-10px) scale(0.97);
+      opacity: 0;
+    }
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(6px);
+      opacity: 0;
+    }
+  }
+}

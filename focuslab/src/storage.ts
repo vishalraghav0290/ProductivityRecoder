@@ -36,10 +36,7 @@ export function create(
     checks: [],
   };
 }
-export function load(today: string) {
-  const user =
-    JSON.parse(localStorage.getItem("focuslab_current_user") || "null")?.id ??
-    "anon";
+export function load(today: string, user: string) {
   const id = "habitweft.v1." + user;
   const saved = localStorage.getItem(id);
   const old = localStorage.getItem("habitTracker_habits_" + user);
