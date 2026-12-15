@@ -1,6 +1,4 @@
-import { useMemo, useState } from "react";
-import { createAvatar } from "@dicebear/core";
-import * as portrait from "@dicebear/notionists-neutral";
+import { lazy, Suspense, useState } from "react";
 import { ArrowRight, Plus, Shuffle } from "lucide-react";
 import { key } from "./calendar";
 import { load } from "./storage";
@@ -25,21 +23,23 @@ export function remembered() {
   } catch {
     /* Cookies can be disabled independently of local storage. */
   }
-  return profiles.find((p) => p.id === id) ?? profiles[0];
+  if (profiles.length) return profiles.find((p) => p.id === id) ?? profiles[0];
+  const first = newProfile();
+  return first.name.trim() ? first : undefined;
 }
 
 function newProfile(): Profile {
   const id = crypto.randomUUID();
   // The first profile inherits the existing tracker without moving or rewriting records.
-  const existing =
-    readProfiles().length === 0
-      ? JSON.parse(localStorage.getItem("focuslab_current_user") ?? "null")
-      : null;
+  const first = readProfiles().length === 0;
+  const existing = first
+    ? JSON.parse(localStorage.getItem("focuslab_current_user") ?? "null")
+    : null;
   return {
     id,
     name: existing?.name ?? "",
     seed: crypto.randomUUID(),
-    user: readProfiles().length ? id : (existing?.id ?? "anon"),
+    user: first ? (existing?.id ?? "anon") : id,
   };
 }
 
@@ -59,19 +59,14 @@ function remember(profile: Profile) {
   }
 }
 
+const Portrait = lazy(() => import("./Portrait"));
 export function Avatar({ seed }: { seed: string }) {
-  const src = useMemo(
-    () =>
-      createAvatar(portrait, {
-        seed,
-        backgroundColor: ["dce7de", "dce4f1", "f6e5d8", "e8e2ed", "eee8d5"],
-        scale: 90,
-      }).toDataUri(),
-    [seed],
+  return (
+    <Suspense fallback={<span className="avatar placeholder" />}>
+      <Portrait seed={seed} />
+    </Suspense>
   );
-  return <img alt="" className="avatar" src={src} />;
 }
-
 export function Welcome({
   current,
   enter,
