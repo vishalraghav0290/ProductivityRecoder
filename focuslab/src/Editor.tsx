@@ -214,10 +214,10 @@ export function Appearance({
       <label>
         <input
           type="checkbox"
-          checked={value.landscape}
-          onChange={() => update({ landscape: !value.landscape })}
+          checked={value.glass}
+          onChange={() => update({ glass: !value.glass })}
         />{" "}
-        Show landscape
+        Frosted panels
       </label>
       <label>
         Page background · saved on this device

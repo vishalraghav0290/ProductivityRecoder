@@ -10,13 +10,14 @@ import {
   CalendarDays,
   Settings2,
   PenLine,
-  ChartNoAxesColumn,
-  LayoutGrid,
+  Download,
+  Layers2,
 } from "lucide-react";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import "./welcome.css";
 import {
+  buckets,
   date,
   key,
   move,
@@ -29,9 +30,10 @@ import {
 import { migrate, type Data } from "./storage";
 import { Appearance, Badge, Editor } from "./Editor";
 import { Chart, weekday } from "./Chart";
-import { Landscape } from "./Landscape";
+
 import { Export } from "./Export";
 
+import { remembered, Welcome, Avatar, type Session } from "./Profile";
 const now = () => key(new Date());
 const format = (s: string, options: Intl.DateTimeFormatOptions) =>
   date(s).toLocaleDateString("en-US", options);
@@ -45,7 +47,7 @@ function title(days: string[]) {
     year: "numeric",
   }).formatRange(date(first), date(last));
 }
-import { remembered, Welcome, Avatar, type Session } from "./Profile";
+
 function App({
   session: { initial, profile },
   leave,
@@ -57,7 +59,7 @@ function App({
   const [selected, select] = useState<string | null>(null);
   const anchor = selected ?? today;
   const [view, switchView] = useState<View>(() =>
-    innerWidth < 660 ? "Day" : "Week",
+    innerWidth < 660 ? "Day" : innerWidth < 1000 ? "Week" : "Month",
   );
 
   const [data, setData] = useState(initial.data);
@@ -129,7 +131,7 @@ function App({
   const visible = habits.filter(
     (h) => h.start <= last && (!h.end || h.end > first),
   );
-  const summary = stats(habits, [today], today);
+  const summary = stats(habits, days, today);
   const go = (n: number) => {
     const next = move(anchor, view, n);
     if (period(next, view)[0] <= today && next >= "1900-01-01")
@@ -138,7 +140,13 @@ function App({
   const entry = journal[anchor] ?? { mood: 0, motivation: 0 };
   return (
     <div
-      className={"app " + settings.size + " " + settings.theme}
+      className={[
+        "app",
+        settings.size,
+        settings.theme,
+        settings.glass ? "frost" : "",
+        settings.photo ? "wallpaper" : "",
+      ].join(" ")}
       style={
         {
           "--accent": settings.accent,
@@ -149,17 +157,10 @@ function App({
         } as CSSProperties
       }
     >
-      <header>
+      <main>
         <nav>
-          <button onClick={() => open("export")}>Export</button>
-          <button aria-label="Return to profiles" onClick={leave}>
-            <Avatar seed={profile.seed} />
-          </button>
           <div className="brand">
-            <span>
-              <Check strokeWidth={3} />
-            </span>
-            Habitweft
+            <Layers2 /> Habitweft
           </div>
           <div className="tabs">
             {["Tracker", "Insights"].map((label, i) => (
@@ -168,11 +169,19 @@ function App({
                 aria-pressed={!!i === insights}
                 onClick={() => show(!!i)}
               >
-                {i ? <ChartNoAxesColumn /> : <LayoutGrid />}
                 {label}
               </button>
             ))}
           </div>
+          <button
+            className="exportButton"
+            aria-label="Export"
+            title="Export progress"
+            onClick={() => open("export")}
+          >
+            <Download />
+            <span>Export</span>
+          </button>
           <button
             aria-label="Appearance"
             title="Appearance"
@@ -180,34 +189,14 @@ function App({
           >
             <SlidersHorizontal />
           </button>
-          <button className="primary" onClick={() => open("add")}>
-            <Plus /> New habit
+          <button
+            aria-label="Return to profiles"
+            title={profile.name + " · Switch profile"}
+            onClick={leave}
+          >
+            <Avatar seed={profile.seed} />
           </button>
         </nav>
-      </header>
-      <main>
-        <section className="hero">
-          {settings.landscape && <Landscape />}
-          <div>
-            <div className="kicker">
-              {format(today, {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </div>
-            <h1>{insights ? "Your insights" : "Habit tracker"}</h1>
-            <div className="row">
-              <progress
-                max={summary.total || 1}
-                value={summary.done}
-                aria-label="Today"
-              />
-              {summary.done} of {summary.total} done today
-            </div>
-          </div>
-        </section>
         {initial.legacy && !data.imported && (
           <section className="panel import">
             FocusLab saved day numbers only. Choose the original month to import
@@ -237,7 +226,7 @@ function App({
         )}
         {warning && !modal && <p role="alert">{warning}</p>}
         <div
-          className="toolbar"
+          className="toolbar panel"
           onTouchStart={(e) =>
             (touch.current = [e.touches[0].clientX, e.touches[0].clientY])
           }
@@ -249,21 +238,23 @@ function App({
           }}
         >
           <div className="row">
-            <label className="date">
-              <CalendarDays />
-              {title(days)}
-              <input
-                aria-label="Jump to date"
-                type="date"
-                min="1900-01-01"
-                max={today}
-                value={anchor}
-                onChange={(e) => {
-                  if (e.target.value && e.target.validity.valid)
-                    select(e.target.value);
-                }}
-              />
-            </label>
+            <h1>
+              <label className="date">
+                <CalendarDays />
+                {title(days)}
+                <input
+                  aria-label="Jump to date"
+                  type="date"
+                  min="1900-01-01"
+                  max={today}
+                  value={anchor}
+                  onChange={(e) => {
+                    if (e.target.value && e.target.validity.valid)
+                      select(e.target.value);
+                  }}
+                />
+              </label>
+            </h1>
             <button aria-label="Previous period" onClick={() => go(-1)}>
               <ChevronLeft />
             </button>
@@ -276,89 +267,193 @@ function App({
             </button>
             <button onClick={() => select(null)}>Today</button>
           </div>
-          <div className="segments">
-            {(["Day", "Week", "Month"] as const).map((v) => (
-              <button
-                key={v}
-                aria-pressed={view === v}
-                onClick={() => switchView(v)}
-              >
-                {v}
-              </button>
-            ))}
+          <div className="metrics">
+            <div>
+              <span>Habits</span>
+              <b>{visible.length}</b>
+            </div>
+            <div>
+              <span>Completed</span>
+              <b>
+                {summary.done} <small>/ {summary.total}</small>
+              </b>
+            </div>
+            <div>
+              <span>Progress</span>
+              <b>
+                {summary.rate === null ? "—" : summary.rate + "%"}
+                <progress
+                  aria-label="Completion"
+                  value={summary.done}
+                  max={summary.total || 1}
+                />
+              </b>
+            </div>
           </div>
         </div>
         <div className={"layout " + (insights ? "insights" : "")}>
-          {!insights && (
-            <section className="panel grid">
+          <section className="panel grid">
+            <div className="gridTop">
+              <h2>{insights ? "Insights" : "My habits"}</h2>
+              {!insights && (
+                <button
+                  className="icon"
+                  onClick={() => open("manage")}
+                  title="Manage habits"
+                  aria-label="Manage habits"
+                >
+                  <Settings2 />
+                </button>
+              )}
+              <div className="segments">
+                {(["Day", "Week", "Month"] as const).map((v) => (
+                  <button
+                    key={v}
+                    aria-pressed={view === v}
+                    onClick={() => switchView(v)}
+                  >
+                    {v}
+                  </button>
+                ))}
+              </div>
+
+              {!insights && (
+                <button
+                  className="new"
+                  aria-label="New habit"
+                  onClick={() => open("add")}
+                >
+                  <Plus />
+                  <span>New habit</span>
+                </button>
+              )}
+            </div>
+            {!insights && (
               <div className="scroll" ref={table}>
                 <table className={view}>
                   <thead>
-                    <tr>
-                      <th>
-                        <button onClick={() => open("manage")}>
-                          Habits <Settings2 />
-                        </button>
-                      </th>
+                    {view === "Month" && (
+                      <tr className="weeks">
+                        <th rowSpan={2}>Habit</th>
+                        {buckets(days, view).map((g, i) => (
+                          <th
+                            key={g[0]}
+                            colSpan={g.length}
+                            scope="colgroup"
+                            title={"Week " + (i + 1)}
+                          >
+                            {g.length < 4 ? "W" : "Week "}
+                            {i + 1}
+                          </th>
+                        ))}
+                        <th rowSpan={2}>Done</th>
+                      </tr>
+                    )}
+                    <tr className="dates">
+                      {view !== "Month" && <th>Habit</th>}
                       {days.map((s) => (
                         <th key={s} className={s === today ? "current" : ""}>
                           <button
+                            aria-label={"Open " + s}
                             disabled={s > today}
                             onClick={() => {
                               select(s === today ? null : s);
                               switchView("Day");
                             }}
                           >
-                            {weekday(s)}
+                            {view === "Month" ? weekday(s)[0] : weekday(s)}
                             <b>{date(s).getDate()}</b>
                           </button>
                         </th>
                       ))}
+                      {view !== "Month" && <th>Done</th>}
                     </tr>
                   </thead>
                   <tbody>
-                    {visible.map((h) => (
-                      <tr key={h.id}>
-                        <th scope="row">
-                          <button disabled={!!h.end} onClick={() => open(h.id)}>
-                            <Badge icon={h.icon} />
-                            <span>{h.name}</span>
-                          </button>
-                        </th>
-                        {days.map((s) => {
-                          const checked = h.checks.includes(s);
-                          return (
-                            <td
-                              key={s}
-                              className={today === s ? "current" : ""}
+                    {visible.map((h) => {
+                      const count = stats([h], days, today);
+                      return (
+                        <tr key={h.id}>
+                          <th scope="row">
+                            <button
+                              disabled={!!h.end}
+                              onClick={() => open(h.id)}
                             >
-                              {scheduled(h, s) ? (
-                                <button
-                                  aria-pressed={checked}
-                                  aria-label={h.name + " " + s}
-                                  className="check"
-                                  disabled={s > today}
-                                  onClick={() => toggle(h, s)}
-                                >
-                                  {checked && <Check strokeWidth={3} />}
-                                </button>
-                              ) : (
-                                <span title="Not scheduled">–</span>
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
+                              <Badge icon={h.icon} />
+                              <span>{h.name}</span>
+                            </button>
+                          </th>
+                          {days.map((s) => {
+                            const checked = h.checks.includes(s);
+                            return (
+                              <td
+                                key={s}
+                                className={today === s ? "current" : ""}
+                              >
+                                {scheduled(h, s) ? (
+                                  <button
+                                    aria-pressed={checked}
+                                    aria-label={h.name + " " + s}
+                                    className="check"
+                                    disabled={s > today}
+                                    onClick={() => toggle(h, s)}
+                                  >
+                                    {checked && <Check strokeWidth={3} />}
+                                  </button>
+                                ) : (
+                                  <span title="Not scheduled">–</span>
+                                )}
+                              </td>
+                            );
+                          })}
+                          <td className="count">
+                            {count.done}
+                            <span>/{count.total}</span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
+                {!visible.length && (
+                  <p className="noHabits">No habits for this period.</p>
+                )}
               </div>
-              <button className="add" onClick={() => open("add")}>
-                <Plus />
-                Add habit
-              </button>
-            </section>
-          )}
+            )}
+            {insights && (
+              <section className="analysis">
+                <h2>By habit</h2>
+                {visible.map((h) => {
+                  const p = stats([h], days, today);
+                  return (
+                    <div key={h.id}>
+                      <Badge icon={h.icon} />
+                      <span>{h.name}</span>
+                      <progress
+                        aria-label={h.name}
+                        value={p.done}
+                        max={p.total || 1}
+                      />
+                      {p.done}/{p.total}
+                    </div>
+                  );
+                })}
+                <h2>Daily ratings</h2>
+                {days
+                  .filter((s) => journal[s])
+                  .map((s) => (
+                    <div key={s}>
+                      {weekday(s)} {date(s).getDate()}
+                      <span>Mood {journal[s].mood || "—"}</span>Motivation{" "}
+                      {journal[s].motivation || "—"}
+                    </div>
+                  ))}
+                {!days.some((s) => journal[s]) && (
+                  <p>No ratings in this period.</p>
+                )}
+              </section>
+            )}
+          </section>
           <aside>
             <Chart habits={habits} days={days} today={today} view={view} />
             <section className="panel journal">
@@ -401,43 +496,8 @@ function App({
               ))}
             </section>
           </aside>
-          {insights && (
-            <section className="panel analysis">
-              <h2>By habit</h2>
-              {visible.map((h) => {
-                const p = stats([h], days, today);
-                return (
-                  <div key={h.id}>
-                    <Badge icon={h.icon} />
-                    <span>{h.name}</span>
-                    <progress
-                      aria-label={h.name}
-                      value={p.done}
-                      max={p.total || 1}
-                    />
-                    {p.done}/{p.total}
-                  </div>
-                );
-              })}
-              <h2>Daily ratings</h2>
-              {days
-                .filter((s) => journal[s])
-                .map((s) => (
-                  <div key={s}>
-                    {weekday(s)} {date(s).getDate()}
-                    <span>Mood {journal[s].mood || "—"}</span>Motivation{" "}
-                    {journal[s].motivation || "—"}
-                  </div>
-                ))}
-              {!days.some((s) => journal[s]) && (
-                <p>No ratings in this period.</p>
-              )}
-            </section>
-          )}
         </div>
-        <footer>
-          Habitweft · Private habit tracker · Saved in this browser
-        </footer>
+        <footer>{profile.name} · Saved in this browser</footer>
       </main>
       <dialog ref={dialog} onCancel={() => open("")}>
         <button aria-label="Close" className="close" onClick={() => open("")}>

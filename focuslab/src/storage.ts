@@ -5,7 +5,7 @@ export type Settings = {
   size: string;
   radius: number;
   photo: string;
-  landscape: boolean;
+  glass: boolean;
 };
 export type Data = {
   habits: Habit[];
@@ -14,12 +14,12 @@ export type Data = {
   imported?: string;
 };
 export const defaults: Settings = {
-  accent: "#16765b",
+  accent: "#29825e",
   theme: "Light",
   size: "Regular",
-  radius: 20,
+  radius: 16,
   photo: "",
-  landscape: true,
+  glass: true,
 };
 export function create(
   name: string,
@@ -56,6 +56,7 @@ export function load(today: string, user: string) {
         journal: {},
         settings: defaults,
       };
+  data.settings = { ...defaults, ...data.settings };
   return { id, data, legacy: !!old, user };
 }
 // Original arrays had no month. Reject impossible dates instead of silently moving them.
