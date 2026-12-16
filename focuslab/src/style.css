@@ -137,9 +137,7 @@ h2 {
   font-weight: 650;
 }
 main {
-  width: min(1220px, 94%);
   margin: auto;
-  padding: 12px 0 25px;
 }
 nav {
   height: 58px;
@@ -199,7 +197,7 @@ dialog {
 .toolbar {
   padding: 20px 26px;
   justify-content: space-between;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   margin-bottom: 16px;
 }
 .toolbar .row {
@@ -346,6 +344,7 @@ button.primary:hover:enabled {
 }
 .scroll {
   overflow: auto;
+  overscroll-behavior-x: contain;
   position: relative;
   padding-bottom: 8px;
 }
@@ -768,46 +767,219 @@ form .row {
     grid-template-columns: 1fr;
   }
 }
+/* Keep the calendar inside its own scroller, including in split screen. */
+.segments button,
+.gridTop h2 {
+  white-space: nowrap;
+}
+main {
+  width: min(
+    1220px,
+    calc(94% - env(safe-area-inset-left) - env(safe-area-inset-right))
+  );
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-bottom: max(25px, env(safe-area-inset-bottom));
+}
+nav,
+.toolbar,
+.toolbar .row,
+.gridTop {
+  flex-wrap: wrap;
+}
+.toolbar .row {
+  max-width: 100%;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  max-height: calc(100dvh - 32px);
+  overscroll-behavior: contain;
+}
+dialog input,
+dialog .options,
+dialog label,
+dialog form,
+dialog .segments {
+  min-width: 0;
+  max-width: 100%;
+}
+dialog input[type="file"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+dialog .segments button {
+  padding-inline: 6px;
+}
+dialog .choices {
+  justify-content: flex-start;
+  gap: 6px;
+}
+dialog .choices button {
+  flex: 1;
+}
+dialog h2 {
+  padding-right: 24px;
+}
+@media (pointer: coarse), (max-width: 660px) {
+  button,
+  select {
+    touch-action: manipulation;
+  }
+  nav button,
+  .toolbar button,
+  .toolbar button:last-child,
+  .icon,
+  .new,
+  .segments button,
+  .rating button,
+  .links button,
+  dialog button,
+  button.close,
+  tbody th button {
+    min-height: 42px;
+  }
+  .toolbar button:not(:last-child),
+  nav button[aria-label],
+  button.close,
+  .icon {
+    min-width: 40px;
+  }
+  button.new {
+    min-height: 42px;
+  }
+  .rating button {
+    width: 38px;
+  }
+  .Month tbody td {
+    min-width: 42px;
+    height: 51px;
+  }
+  .Month .dates button {
+    min-width: 40px;
+  }
+  table.Month .check {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+  .check::after {
+    inset: -9px;
+  }
+  dialog input,
+  select,
+  .chartTop select {
+    font-size: 16px;
+  }
+  dialog .choices button {
+    min-width: 40px;
+  }
+  .app {
+    background-attachment: scroll;
+  }
+  .app.wallpaper {
+    background-attachment: fixed;
+  }
+  .frost .grid {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: color-mix(in srgb, var(--paper) 96%, transparent);
+  }
+  .scroll {
+    scroll-padding-inline-start: 175px;
+  }
+}
+@media (min-width: 661px) and (max-width: 1060px) {
+  .toolbar {
+    padding: 18px 20px;
+    row-gap: 16px;
+  }
+  .toolbar .row {
+    margin: auto;
+  }
+  .toolbar .metrics {
+    margin: auto;
+  }
+  .gridTop {
+    padding: 14px 18px;
+  }
+  .gridTop .segments button {
+    padding-inline: 12px;
+  }
+  table.Week tbody th {
+    min-width: 158px;
+    padding-left: 16px;
+  }
+  .Week tbody th button span:last-child {
+    max-width: 126px;
+  }
+  .Week .dates button {
+    padding: 3px;
+  }
+  .rating button {
+    width: 34px;
+  }
+}
+@media (min-width: 745px) and (max-width: 885px) {
+  aside {
+    grid-template-columns: minmax(0, 1fr) 294px;
+  }
+  aside section {
+    padding: 18px;
+  }
+  .rating .row {
+    gap: 2px;
+  }
+  .rating button {
+    width: 31px;
+  }
+}
 @media (max-width: 660px) {
   main {
-    padding-top: 6px;
+    padding-top: max(5px, env(safe-area-inset-top));
   }
   nav {
     gap: 0;
-    margin-bottom: 5px;
+    min-height: 56px;
+    height: auto;
+    margin-bottom: 6px;
   }
   .brand {
-    font-size: 1.03em;
+    font-size: 1.07em;
     gap: 4px;
   }
   .brand svg {
-    width: 19px;
+    width: 18px;
   }
   .tabs {
-    margin: 0 auto 0 10px;
+    margin: 0 auto 0 8px;
     gap: 0;
   }
   nav button {
-    padding: 5px 6px;
-    font-size: 0.84em;
+    padding: 5px;
+    font-size: 0.85em;
   }
   nav .avatar {
-    width: 28px;
+    width: 30px;
+  }
+  nav button:last-child {
+    padding: 4px;
   }
   .exportButton span,
-  .new span,
   .metrics progress,
   .date svg {
     display: none;
   }
+  .wallpaper nav {
+    padding-inline: 4px;
+  }
   .toolbar {
-    padding: 16px 12px;
-    gap: 14px;
+    padding: 11px 14px 15px;
+    gap: 10px;
     margin-bottom: 12px;
   }
   .toolbar .row {
-    gap: 1px;
-    flex-wrap: wrap;
+    gap: 0;
   }
   h1 {
     font-size: 1.16em;
@@ -815,6 +987,8 @@ form .row {
   }
   .date {
     margin-right: 0;
+    min-height: 42px;
+    white-space: normal;
   }
   .toolbar button {
     padding: 4px;
@@ -829,24 +1003,32 @@ form .row {
     font-size: 1.05em;
   }
   .gridTop {
-    padding: 12px;
-    gap: 3px;
+    padding: 10px 13px 12px;
+    column-gap: 1px;
+    row-gap: 8px;
   }
   .gridTop h2 {
-    font-size: 0.98em;
+    font-size: 1.04em;
+  }
+  .gridTop .segments {
+    order: 3;
+    width: 100%;
   }
   .gridTop .segments button {
-    padding: 5px 9px;
-    font-size: 0.82em;
+    padding: 5px 6px;
+    flex: 1;
+    min-height: 38px;
+    font-size: 0.92em;
   }
   button.new {
-    margin-left: 3px;
-    padding: 4px;
-    width: 32px;
-    min-height: 32px;
+    margin-left: auto;
+    padding: 6px 12px;
   }
   .icon {
     padding: 3px;
+  }
+  .scroll {
+    scroll-padding-inline-start: 125px;
   }
   tbody th,
   .weeks th:first-child,
@@ -860,12 +1042,97 @@ form .row {
   tbody th button span:last-child {
     max-width: 98px;
   }
-  tbody td {
-    min-width: 34px;
+  .Day th:first-child {
+    width: 58% !important;
   }
-  table .check {
-    width: 21px;
-    height: 21px;
+  .Day tbody th button {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .Day tbody th button span:last-child {
+    min-width: 0;
+  }
+  .Day .dates th:last-child,
+  .Day td.count {
+    min-width: 50px !important;
+  }
+  table.Day td {
+    height: 56px;
+  }
+  /* Put the name above each seven-day row so a week fits without panning. */
+  table.Week,
+  .Week thead,
+  .Week tbody {
+    display: block;
+  }
+  .Week tr {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    padding-inline: 5px;
+  }
+  .Week th,
+  .Week td {
+    border: none;
+  }
+  .Week .dates th:first-child,
+  .Week .dates th:last-child {
+    display: none;
+  }
+  .Week .dates th {
+    display: grid;
+    align-items: center;
+    height: 57px;
+  }
+  .Week .dates button {
+    padding: 4px 0;
+    width: 100%;
+    min-width: 0;
+    font-size: 1em;
+    margin: 0;
+  }
+  .Week tbody tr {
+    padding-bottom: 6px;
+  }
+  .Week tbody th {
+    position: static;
+    background: transparent;
+    grid-column: 1/7;
+    grid-row: 1;
+    width: auto;
+    min-width: 0;
+    padding-left: 8px;
+  }
+  .Week tbody th button {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .Week tbody th button span:last-child {
+    max-width: 100%;
+    min-width: 0;
+  }
+  table.Week tbody td.count {
+    grid-column: 7;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    font-size: 0.9em;
+    border: 0;
+  }
+  table.Week tbody td:not(.count) {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    height: 42px;
+    border-radius: 9px;
+  }
+  table.Week .check:after {
+    inset: -8px max(-8px, calc(13px - 6.55vw));
   }
   aside {
     gap: 12px;
@@ -878,15 +1145,51 @@ form .row {
   .analysis progress {
     max-width: 20%;
   }
+  .analysis > div {
+    font-size: 0.92em;
+  }
+  .rating button {
+    width: clamp(30px, 9.5vw, 42px);
+  }
   .plot {
     height: 100px;
     margin-left: 32px;
   }
-  dialog {
-    padding: 22px 16px;
-  }
   .chartTop {
     gap: 4px;
+    flex-wrap: wrap;
+  }
+  .chartTop span {
+    font-size: 0.78em;
+  }
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+    margin: auto 0 0;
+    padding: 20px 16px max(20px, env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+  }
+  dialog .close {
+    right: 8px;
+    top: 10px;
+  }
+  dialog button.primary {
+    min-height: 46px;
+  }
+  dialog .choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+  }
+  dialog .choices button {
+    min-width: 0;
+  }
+  dialog .choices:has(button:nth-child(8)) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .welcome {
+    padding: max(24px, env(safe-area-inset-top)) 20px
+      max(24px, env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 389px) {
@@ -897,64 +1200,72 @@ form .row {
     font-size: 1em;
   }
   .tabs {
-    margin-left: 4px;
-  }
-  .gridTop .segments button {
-    padding: 4px 6px;
+    margin-left: 2px;
   }
   nav button {
-    padding: 5px 4px;
+    padding: 4px;
   }
-}
-.segments button,
-.gridTop h2 {
-  white-space: nowrap;
-}
-@media (max-width: 360px), (max-width: 410px) and (pointer: coarse) {
-  .gridTop {
-    flex-wrap: wrap;
-  }
-  .gridTop .segments {
-    order: 3;
-    width: 100%;
-    margin-top: 6px;
-  }
-  .gridTop .segments button {
-    flex: 1;
-  }
-  .gridTop .new {
-    margin-left: auto;
-  }
-  .gridTop .new span {
-    display: inline;
-  }
-  .gridTop .new {
-    width: auto;
-    padding: 4px 10px;
+  nav button[aria-label] {
+    min-width: 36px;
   }
   .rating .row {
     gap: 2px;
   }
   .rating button {
-    width: 28px;
+    width: 29px;
   }
-  .analysis > div {
-    font-size: 0.83em;
+  .rating {
+    gap: 3px;
+  }
+  dialog .choices {
+    gap: 4px;
+  }
+  dialog .segments button {
+    font-size: 0.84em;
+    padding-inline: 3px;
   }
 }
-@media (max-width: 410px) {
-  .Large .gridTop {
-    flex-wrap: wrap;
-  }
-  .Large .segments {
-    order: 3;
+@media (max-width: 360px) {
+  nav .tabs {
+    order: 4;
     width: 100%;
-    margin-top: 6px;
+    margin: 0;
   }
-  .Large .segments button {
+  nav .tabs button {
     flex: 1;
   }
-  .Large .new {
+  nav .tabs button[aria-pressed="true"] {
+    background: var(--paper);
+  }
+  .exportButton {
     margin-left: auto;
+  }
+  .toolbar h1 {
+    width: 100%;
+    margin: 0;
+  }
+  .date {
+    justify-content: center;
+  }
+  .metrics > div {
+    padding: 0 5px;
+  }
+  .rating {
+    flex-wrap: wrap;
+  }
+  .chartTop span:not(:empty) {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .check,
+  .rating button {
+    transition:
+      background-color 0.12s,
+      border-color 0.12s;
+  }
+  .check[aria-pressed="true"]:active {
+    transform: scale(0.92);
   }
 }
