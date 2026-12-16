@@ -1,4 +1,4 @@
-import { daily, key, date, type Habit } from "./calendar";
+import { daily, key, date, type Habit } from "./calendar.ts";
 export type Settings = {
   accent: string;
   theme: string;
@@ -57,7 +57,46 @@ export function load(today: string, user: string) {
         settings: defaults,
       };
   data.settings = { ...defaults, ...data.settings };
+  data.settings.photo ||= localStorage.getItem(id + ".background") ?? "";
   return { id, data, legacy: !!old, user };
+}
+// Avoid encoding and rewriting a full-size image on every check-in.
+// Older profiles keep their inline image until the first successful write.
+export function persist(id: string, next: Data) {
+  const backgroundKey = id + ".background";
+  const { photo, ...settings } = next.settings;
+  const previous = localStorage.getItem(backgroundKey);
+  const compact = JSON.stringify({
+    ...next,
+    settings: { ...settings, photo: "" },
+  });
+  if ((previous ?? "") === photo) {
+    localStorage.setItem(id, compact);
+    return;
+  }
+  if (photo) {
+    try {
+      localStorage.setItem(backgroundKey, photo);
+    } catch (error) {
+      // Storage may not have room for a second copy during an upgrade.
+      if (
+        !previous &&
+        JSON.parse(localStorage.getItem(id) ?? "null")?.settings?.photo ===
+          photo
+      ) {
+        localStorage.setItem(id, JSON.stringify(next));
+        return;
+      }
+      throw error;
+    }
+  } else localStorage.removeItem(backgroundKey);
+  try {
+    localStorage.setItem(id, compact);
+  } catch (error) {
+    if (previous === null) localStorage.removeItem(backgroundKey);
+    else localStorage.setItem(backgroundKey, previous);
+    throw error;
+  }
 }
 // Original arrays had no month. Reject impossible dates instead of silently moving them.
 export function migrate(user: string, month: string, today: string) {
