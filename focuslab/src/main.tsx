@@ -177,6 +177,13 @@ function App({
               <button
                 key={label}
                 aria-pressed={page === label}
+                aria-description={
+                  label === "Reminders" && pending
+                    ? due.length
+                      ? due.length + " due"
+                      : "Upcoming reminders"
+                    : undefined
+                }
                 onClick={() => show(label)}
               >
                 {label}

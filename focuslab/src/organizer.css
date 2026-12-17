@@ -1,3 +1,6 @@
+nav .tabs button:last-child {
+  padding-right: 13px;
+}
 .tabs button {
   position: relative;
   white-space: nowrap;
@@ -73,6 +76,11 @@
   color: var(--muted);
   padding: 0 12px;
   width: min(280px, 100%);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 .find:focus-within {
   outline: 2px solid var(--action);
@@ -522,8 +530,14 @@
     min-width: 32px;
     width: 32px;
   }
+  .late .reminder {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
   .snooze {
-    margin-left: 39px;
+    grid-column: 2;
+    justify-self: start;
+    min-height: 40px;
   }
   .quick {
     gap: 5px;
@@ -559,6 +573,9 @@
   }
   .noteColors button {
     padding-inline: 3px;
+  }
+  nav .tabs button:last-child {
+    padding-right: 9px;
   }
   .redDot,
   .pendingDot {
