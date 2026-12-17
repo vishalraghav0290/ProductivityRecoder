@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>How to track habits and read progress charts | Habitweft</title>
+    <meta
+      name="description"
+      content="Set up a weekly routine in Habitweft, see how completion rates are calculated and learn how to export a monthly habit report as PDF or JSON."
+    />
+    <link
+      rel="canonical"
+      href="https://habitweft.vishalraghav.dev/guide.html"
+    />
+    <link rel="icon" href="./leaf.svg" />
+    <meta property="og:site_name" content="Habitweft" />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="How to track habits and read progress charts"
+    />
+    <meta
+      property="og:description"
+      content="Follow a sample month in Habitweft, from your first check-in to a PDF report."
+    />
+    <meta
+      property="og:url"
+      content="https://habitweft.vishalraghav.dev/guide.html"
+    />
+    <meta
+      property="og:image"
+      content="https://habitweft.vishalraghav.dev/tracker.webp"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --text: #222c30;
+        --muted: #536465;
+        --line: #d8e3de;
+        --green: #176747;
+        --paper: #fafbf9;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --text: #eef3f5;
+          --muted: #bbc6c8;
+          --line: #374441;
+          --green: #98d9ba;
+          --paper: #171d20;
+        }
+      }
+      body {
+        background: var(--paper);
+        color: var(--text);
+        font:
+          17px/1.68 system-ui,
+          sans-serif;
+        max-width: 900px;
+        margin: auto;
+        padding: 0 clamp(18px, 5vw, 48px) 32px;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 22px 0;
+        font-size: 15px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: -0.05em;
+        color: var(--text);
+        text-decoration: none;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      .open {
+        display: inline-block;
+        padding: 8px 16px;
+        color: var(--paper);
+        background: var(--text);
+        text-decoration: none;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+      main > :is(p, h1, h2, blockquote) {
+        max-width: 660px;
+        margin-inline: auto;
+      }
+      h1,
+      h2 {
+        line-height: 1.14;
+        letter-spacing: -0.045em;
+        text-wrap: balance;
+      }
+      h1 {
+        margin-top: clamp(36px, 6vw, 66px);
+        font-size: clamp(34px, 5vw, 48px);
+        margin-bottom: 20px;
+      }
+      h2 {
+        margin-top: 40px;
+        font-size: clamp(24px, 3.6vw, 28px);
+        margin-bottom: 12px;
+      }
+      figure {
+        margin: 34px auto;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        box-sizing: border-box;
+      }
+      figcaption,
+      footer {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      figcaption {
+        text-align: center;
+        margin: 10px auto;
+        max-width: 64ch;
+      }
+      blockquote {
+        padding: 5px 0 5px 16px;
+        border-left: 3px solid var(--green);
+        color: var(--muted);
+        box-sizing: border-box;
+      }
+      footer {
+        margin-top: 48px;
+        border-top: 1px solid var(--line);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./">Habitweft</a
+      ><a class="open" href="./">Open tracker</a>
+    </header>
+    <main>
+      <h1>How to track habits and read your progress charts</h1>
+      <p>
+        Habitweft is a free daily habit tracker that runs in your browser. You
+        can plan a routine, check off each day and download a monthly report
+        without creating an account.
+      </p>
+      <h2>Start with a schedule you can keep</h2>
+      <p>
+        Enter a nickname and select <strong>Continue</strong>. In Tracker,
+        choose <strong>New habit</strong>. For a morning walk three times a
+        week, select Monday, Wednesday and Friday under Repeat. Pick your start
+        date and add the habit. Tap its name later to change the schedule from
+        today onward.
+      </p>
+      <p>
+        Tap the box for each walk you finish. Tap again to undo it. Use
+        <strong>Day</strong> for today’s list, <strong>Week</strong> to compare
+        days or <strong>Month</strong> to see patterns. On a phone, swipe across
+        the date controls to move through time.
+      </p>
+      <figure>
+        <a href="./tracker.webp"
+          ><img
+            src="./tracker.webp"
+            width="1340"
+            height="957"
+            alt="Monthly view of six example habits with 81 of 102 scheduled check-ins complete and a daily progress chart"
+        /></a>
+        <figcaption>
+          Sample month through December 17. Select the image to see the full
+          tracker.
+        </figcaption>
+      </figure>
+      <h2>Why does the chart show 79%?</h2>
+      <p>
+        In the example above, six daily habits over 17 days give 102 scheduled
+        check-ins. The tracker divides 81 completed check-ins by 102 and rounds
+        the result to <strong>79%</strong>. Dates after December 17 do not count
+        yet.
+      </p>
+      <p>
+        Rest days also stay out of the calculation. Finish two of your three
+        scheduled walks in a full week and the walk’s completion rate is
+        <strong>67%</strong>. A dash means nothing was scheduled. Weeks start on
+        Monday. In Month, switch the progress chart to
+        <strong>Weekly</strong> to group days within that month.
+      </p>
+      <h2>Use notes and reminders together</h2>
+      <p>
+        In <strong>Notes</strong>, make a checklist of things to take on your
+        walk. Tap the bell on that note to set a time. A red dot on
+        <strong>Reminders</strong> means something is due. Open the reminder to
+        find your list or snooze for ten minutes.
+      </p>
+      <p>
+        Alerts appear while your profile is open. To receive alerts when the app
+        is closed, download the calendar event for an upcoming reminder and
+        import it into your calendar. Later edits in Habitweft won’t update the
+        imported event.
+      </p>
+      <h2>Export a monthly habit report</h2>
+      <p>
+        Choose <strong>Export</strong> (the download icon on phones), then
+        <strong>Month</strong> and the month you want to review. Choose
+        <strong>PDF</strong> for a chart and readable summary, or
+        <strong>JSON</strong> for exact dates and check-ins. If you choose to
+        share the JSON with an AI assistant, try asking this question.
+      </p>
+      <blockquote>
+        Which habit did I miss most often on scheduled days? Compare weekdays
+        with weekends and suggest one change to try next week.
+      </blockquote>
+      <p>
+        Both files include habit names and check-ins. Your name and ratings are
+        optional. Notes and reminders stay out of the report. Review the file
+        before you share it.
+      </p>
+      <h2>Where is my data saved?</h2>
+      <p>
+        Your records stay in this browser at this site address. Anyone using the
+        same browser profile can open them. Switching browsers, devices or
+        domains starts a separate tracker. Clearing site data removes your
+        records. Download any reports you want to keep first.
+      </p>
+    </main>
+    <footer>
+      <span
+        >Habitweft by
+        <a href="https://vishalraghav.dev/">Vishal Raghav</a></span
+      ><a href="./">Back to the tracker</a>
+    </footer>
+  </body>
+</html>

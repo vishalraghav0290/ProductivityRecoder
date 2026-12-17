@@ -166,3 +166,17 @@
 .portrait .avatar {
   width: 126px;
 }
+.welcomeBrand,
+.privacy {
+  text-align: center;
+}
+.welcomeBrand p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.privacy a {
+  display: inline-block;
+  padding: 8px;
+  color: var(--action);
+  text-underline-offset: 3px;
+}
