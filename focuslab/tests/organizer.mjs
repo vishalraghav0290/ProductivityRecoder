@@ -84,3 +84,17 @@ test("old profiles upgrade, organizer entries stay private to a profile and out 
   );
   delete globalThis.localStorage;
 });
+import { calendarEvent } from "../src/event.ts";
+test("calendar downloads preserve the instant, escape labels and exclude note content", () => {
+  const text = calendarEvent({
+    id: "abc",
+    title: "Check, now;\n" + "पढ़ना ".repeat(20),
+    noteId: "private",
+    due: Date.UTC(2026, 11, 17, 17, 0),
+  });
+  assert.ok(text.includes("DTSTART:20261217T170000Z"));
+  assert.ok(text.includes("SUMMARY:Check\\, now\\;\\n"));
+  assert.ok(text.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
+  assert.ok(text.includes("BEGIN:VALARM"));
+  assert.ok(!text.includes("private"));
+});
