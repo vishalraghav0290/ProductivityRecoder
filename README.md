@@ -20,3 +20,13 @@ Records live in localStorage on this browser and origin. Clearing site data remo
 On the same origin, Habitweft detects the active FocusLab profile (or anonymous records). Choose the source month before importing because the previous format stored day numbers alone. Check the result against your records. The old format cannot distinguish entries mixed across months. Other signed-out profiles are not automatically imported. Original keys, including any old FocusLab credentials, are left untouched. The app does not read stored passwords.
 
 Publish on the existing origin to retain access to saved data. Set the canonical URL and submit the site to Search Console once the production address is confirmed.
+
+## Layout review
+
+These screenshots use example check-ins. New installations start with no completed entries.
+
+[Desktop tracker](docs/layout-0.webp) · [Phone tracker](docs/mobile.webp)
+
+![Weekly tracker with daily completion chart](docs/layout-0.webp)
+
+The selected layout keeps the weekly chart visible while checking habits. On phones the single-day table gives each habit more room. The [full-width grid](docs/layout-1.webp) pushed the chart below the table. The [left-hand chart](docs/layout-2.webp) put analytics ahead of the main daily action.
