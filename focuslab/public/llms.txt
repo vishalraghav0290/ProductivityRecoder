@@ -1,0 +1,12 @@
+# Habitweft
+
+> Habitweft is a free daily habit tracker by Vishal Raghav. It runs in a web browser without an account.
+
+## Public pages
+
+- [Habitweft](https://habitweft.vishalraghav.dev/): Track scheduled habits, log mood and motivation, write notes and set reminders.
+- [Habit tracking guide](https://habitweft.vishalraghav.dev/guide.html): A worked monthly example, weekly progress calculations, reminders, local storage and PDF or JSON reports.
+
+A completion rate counts completed check-ins divided by all scheduled check-ins through today. Future and unscheduled days do not lower it. Weeks start on Monday.
+
+Profiles are local to a browser and site address. Habitweft does not publish personal records or send them to an AI service. Users can choose to share a downloaded report. Reports contain habit names and check-ins, optionally a display name and ratings. They exclude notes and reminders.

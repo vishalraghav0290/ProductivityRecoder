@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://habitweft.vishalraghav.dev/sitemap.xml
