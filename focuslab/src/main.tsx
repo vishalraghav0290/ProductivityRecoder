@@ -30,6 +30,7 @@ import { migrate, type Data } from "./storage";
 import { Appearance, Badge, Editor } from "./Editor";
 import { Chart, weekday } from "./Chart";
 import { Landscape } from "./Landscape";
+import { Export } from "./Export";
 
 const now = () => key(new Date());
 const format = (s: string, options: Intl.DateTimeFormatOptions) =>
@@ -150,6 +151,7 @@ function App({
     >
       <header>
         <nav>
+          <button onClick={() => open("export")}>Export</button>
           <button aria-label="Return to profiles" onClick={leave}>
             <Avatar seed={profile.seed} />
           </button>
@@ -442,6 +444,15 @@ function App({
           <X />
         </button>
         {warning && <p role="alert">{warning}</p>}
+        {modal === "export" && (
+          <Export
+            data={data}
+            view={view}
+            anchor={anchor}
+            today={today}
+            name={profile.name}
+          />
+        )}
         {modal === "style" && (
           <Appearance
             value={settings}
