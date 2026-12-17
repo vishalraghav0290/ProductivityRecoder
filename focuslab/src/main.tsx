@@ -27,7 +27,7 @@ import {
   stats,
   type Habit,
 } from "./calendar";
-import { migrate, type Data } from "./storage";
+import { migrate, persist, type Data } from "./storage";
 import { Appearance, Badge, Editor } from "./Editor";
 import { Chart, weekday } from "./Chart";
 
@@ -63,7 +63,7 @@ function App({
   useEffect(() => {
     if (!localStorage.getItem(initial.id)) {
       try {
-        localStorage.setItem(initial.id, JSON.stringify(initial.data));
+        persist(initial.id, initial.data);
       } catch {
         warn("Browser storage is full. Changes may not persist.");
       }
@@ -101,7 +101,7 @@ function App({
   function save(change: Partial<Data>) {
     const next = { ...data, ...change };
     try {
-      localStorage.setItem(initial.id, JSON.stringify(next));
+      persist(initial.id, next);
       setData(next);
       warn("");
       return true;
