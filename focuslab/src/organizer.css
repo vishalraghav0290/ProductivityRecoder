@@ -1,0 +1,587 @@
+nav .tabs button:last-child {
+  padding-right: 13px;
+}
+.tabs button {
+  position: relative;
+  white-space: nowrap;
+}
+.redDot,
+.pendingDot {
+  position: absolute;
+  right: 1px;
+  top: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: #eb4c55;
+}
+.pendingDot {
+  background: var(--action);
+}
+.dueBar {
+  border: 0;
+  padding: 12px 18px;
+  width: 100%;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+.dueBar > strong,
+.dueBar > svg:first-child,
+.late h2,
+.late time {
+  color: var(--urgent);
+}
+.dueBar > span {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dueBar > strong {
+  white-space: nowrap;
+}
+.orgHead,
+.find,
+.sheetTop,
+.sheetFoot,
+.items label,
+.formats,
+.editLines > div,
+.noteColors,
+.actions,
+.quick,
+.reminder,
+.details > div,
+.reminder time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.orgHead {
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+.orgHead h1 {
+  margin-right: auto;
+}
+.orgHead button.primary {
+  padding: 10px 15px;
+}
+.find {
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--muted);
+  padding: 0 12px;
+  width: min(280px, 100%);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.find:focus-within {
+  outline: 2px solid var(--action);
+}
+.find input {
+  border: 0;
+  background: none;
+  min-width: 0;
+  width: 100%;
+  outline: 0;
+  color: var(--ink);
+  min-height: 40px;
+  font-weight: 450;
+}
+.blank {
+  text-align: center;
+  padding: clamp(56px, 10vh, 108px) 22px;
+}
+.blank > svg {
+  width: 40px;
+  height: 40px;
+  stroke-width: 1.4;
+  color: var(--action);
+  margin-bottom: 14px;
+}
+.blank h2 {
+  display: block;
+  font-size: 1.3em;
+}
+.blank p,
+.explanation {
+  margin: 8px auto 0;
+  color: var(--muted);
+  max-width: 44ch;
+  line-height: 1.6;
+}
+.blank button {
+  margin: 12px auto 0;
+  color: var(--action);
+}
+.sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(315px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.Paper {
+  --dye: var(--muted);
+}
+.Sage {
+  --dye: #42956e;
+}
+.Sky {
+  --dye: #568dcc;
+}
+.Lavender {
+  --dye: #9673b9;
+}
+.Peach {
+  --dye: #da8955;
+}
+.sheet.panel,
+.frost .sheet.panel {
+  padding: 15px 21px 10px;
+  background: color-mix(in srgb, var(--dye) var(--tintAmount), var(--paper));
+  border: 1px solid color-mix(in srgb, var(--dye) 16%, var(--paper));
+}
+.sheet.Paper {
+  --tintAmount: 0%;
+}
+.sheetTop,
+.sheetFoot {
+  font-size: 0.84em;
+  color: var(--muted);
+}
+.sheetTop {
+  margin-right: -8px;
+}
+.sheetTop > svg {
+  color: color-mix(in srgb, var(--dye) 65%, var(--ink));
+}
+.sheetTop button,
+.sheetFoot button {
+  padding: 6px;
+  color: inherit;
+  min-width: 34px;
+}
+.sheetTop button {
+  margin-left: auto;
+}
+.sheetTop button[aria-pressed="true"],
+.pin[aria-pressed="true"] {
+  color: var(--action);
+  background: var(--soft);
+}
+.sheet h2 {
+  margin: 9px 0 4px;
+  font-size: 1.24em;
+}
+.sheet h2 button,
+.plain,
+.subject {
+  padding: 0;
+  text-align: left;
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  min-height: 26px;
+  font-weight: 650;
+  max-width: 100%;
+}
+.sheet h2 button:hover:enabled,
+.plain:hover:enabled,
+.subject:hover:enabled {
+  background: none;
+}
+.plain {
+  font-size: 1em;
+  font-weight: 430;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 9;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.items {
+  line-height: 1.55;
+  font-weight: 460;
+}
+.items label {
+  min-height: 31px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.items label:has(input) {
+  cursor: pointer;
+}
+.items label span:first-child,
+.editLines span {
+  flex-shrink: 0;
+  color: var(--muted);
+  min-width: 14px;
+}
+.items input,
+.editLines input:is([type="radio"], [type="checkbox"]) {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin: 0;
+  transform: translateY(3px);
+}
+.items .struck {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.sheetFoot {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  margin-top: 20px;
+  padding-top: 7px;
+  gap: 4px;
+}
+.sheetFoot > span {
+  margin-right: auto;
+}
+.sheetFoot button:last-child {
+  margin-right: -7px;
+}
+.organizerDialog {
+  width: min(530px, 95vw);
+}
+.organizerDialog form {
+  gap: 14px;
+}
+.organizerDialog .noteTitle,
+.organizerDialog textarea,
+.reminderForm select,
+.editLines input[type="text"] {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 11px;
+  border-radius: 9px;
+  min-width: 0;
+  margin: 0;
+}
+.organizerDialog textarea {
+  min-height: 170px;
+  resize: vertical;
+  line-height: 1.6;
+}
+.formats {
+  gap: 2px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 11px;
+}
+.formats button {
+  flex: 1;
+  flex-direction: column;
+  font-size: 0.8em;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 1px;
+  color: var(--muted);
+}
+.formats [aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--action);
+  box-shadow: 0 1px 5px #1520280f;
+}
+.editLines > div {
+  padding: 3px 0;
+  gap: 10px;
+}
+.editLines input[type="text"] {
+  flex: 1;
+  padding: 9px;
+}
+.editLines input[type="radio"] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.editLines input:is([type="radio"], [type="checkbox"]) {
+  transform: none;
+}
+.editLines > button {
+  color: var(--action);
+  margin-top: 4px;
+}
+.noteColors {
+  gap: 3px;
+}
+.noteColors button {
+  padding: 3px 5px;
+}
+.noteColors i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dye) 45%, var(--paper));
+  border: 1px solid var(--dye);
+}
+.noteColors .pin {
+  margin-left: auto;
+}
+.actions {
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 6px;
+}
+.actions button.primary {
+  margin-left: auto;
+  padding: 10px 16px;
+}
+.agenda {
+  display: grid;
+  gap: 14px;
+}
+.group {
+  padding: 20px 24px 8px;
+}
+.group h2 {
+  margin-bottom: 12px;
+}
+.group h2 span {
+  font-size: 0.8em;
+  font-weight: 550;
+  color: var(--muted);
+}
+.reminder {
+  gap: 14px;
+  min-height: 82px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.reminder .complete {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.complete svg {
+  width: 22px;
+  height: 22px;
+}
+.finished .complete {
+  color: var(--action);
+}
+.finished .subject {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.details {
+  flex: 1;
+  min-width: 0;
+}
+.details > div {
+  color: var(--muted);
+  font-size: 0.88em;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+}
+.details svg {
+  width: 14px;
+  height: 14px;
+}
+.details .linked {
+  max-width: 100%;
+  min-height: 28px;
+  padding: 2px 0;
+  color: var(--action);
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.subject {
+  font-weight: 600;
+  font-size: 1.07em;
+}
+.snooze,
+.quick button {
+  background: var(--soft);
+  color: var(--action);
+  font-size: 0.86em;
+}
+.quick {
+  flex-wrap: wrap;
+}
+.reminderForm select {
+  margin-top: 6px;
+}
+.calendar {
+  color: var(--muted);
+}
+.explanation {
+  font-size: 0.87em;
+  max-width: 76ch;
+  text-align: center;
+  margin: 18px auto 0;
+}
+.wallpaper .explanation {
+  background: var(--paper);
+  padding: 10px;
+  border-radius: var(--round);
+}
+@media (pointer: coarse), (max-width: 660px) {
+  .items label {
+    min-height: 40px;
+  }
+  .sheetTop button,
+  .sheetFoot button,
+  .noteColors button,
+  .editLines button,
+  .complete,
+  .calendar {
+    min-height: 42px;
+    min-width: 42px;
+  }
+  .noteColors button {
+    min-width: 32px;
+  }
+  .find input,
+  .organizerDialog textarea,
+  .reminderForm select,
+  .editLines input[type="text"],
+  .organizerDialog .noteTitle {
+    font-size: 16px;
+  }
+  .reminder .subject,
+  .details .linked {
+    min-height: 36px;
+  }
+}
+@media (max-width: 855px) {
+  nav {
+    height: auto;
+    padding: 7px 0 4px;
+  }
+  .brand {
+    margin-right: auto;
+  }
+  nav .tabs {
+    order: 4;
+    margin: 6px 0 0;
+    width: 100%;
+    gap: 0;
+    justify-content: space-between;
+  }
+  nav .tabs button {
+    min-width: 0;
+    flex: auto;
+    min-height: 40px;
+    padding: 6px 8px;
+    font-size: clamp(13px, 2vw, 16px);
+  }
+  nav .tabs button[aria-pressed="true"] {
+    background: var(--paper);
+    box-shadow: 0 1px 5px #18293109;
+  }
+  .redDot,
+  .pendingDot {
+    right: 2px;
+    top: 4px;
+  }
+  .wallpaper nav {
+    padding: 6px;
+  }
+}
+@media (max-width: 660px) {
+  .organizerDialog {
+    width: 100%;
+  }
+  .orgHead {
+    padding: 14px 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .orgHead h1 {
+    font-size: 1.3em;
+  }
+  .orgHead button.primary {
+    font-size: 0.9em;
+  }
+  .find {
+    order: 3;
+    width: 100%;
+  }
+  .sheets {
+    gap: 12px;
+  }
+  .group {
+    padding: 16px 14px 6px;
+  }
+  .reminder {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .reminder .complete {
+    min-width: 32px;
+    width: 32px;
+  }
+  .late .reminder {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .snooze {
+    grid-column: 2;
+    justify-self: start;
+    min-height: 40px;
+  }
+  .quick {
+    gap: 5px;
+  }
+  .quick button {
+    padding: 5px 7px;
+  }
+  .formats button {
+    font-size: clamp(10px, 2.75vw, 13px);
+  }
+}
+@media (max-width: 370px) {
+  .orgHead h1 {
+    font-size: 1.1em;
+  }
+  .orgHead button.primary {
+    padding-inline: 8px;
+    font-size: 0.82em;
+  }
+  nav .tabs button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .actions button {
+    padding-inline: 7px;
+    font-size: 0.9em;
+  }
+  .actions button.primary {
+    padding-inline: 9px;
+  }
+  .noteColors {
+    gap: 0;
+  }
+  .noteColors button {
+    padding-inline: 3px;
+  }
+  nav .tabs button:last-child {
+    padding-right: 9px;
+  }
+  .redDot,
+  .pendingDot {
+    right: 1px;
+    top: 4px;
+    width: 6px;
+    height: 6px;
+  }
+}

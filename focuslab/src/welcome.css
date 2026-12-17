@@ -6,9 +6,14 @@
   justify-items: center;
   padding: 36px 20px;
   background:
-    radial-gradient(ellipse at 10% 85%, #e0ebe6, transparent 54%),
-    radial-gradient(ellipse at 88% 12%, #e3e8f1, transparent 55%), #f7f8f7;
-  color: #222b30;
+    radial-gradient(ellipse at 10% 85%, var(--tint), transparent 54%),
+    radial-gradient(
+      ellipse at 88% 12%,
+      color-mix(in srgb, var(--bg), #7789b7 12%),
+      transparent 55%
+    ),
+    color-mix(in srgb, var(--bg), var(--paper) 42%);
+
   font:
     500 15px "DM Sans Variable",
     sans-serif;
@@ -46,7 +51,7 @@
 .portrait img {
   width: 126px;
   box-shadow:
-    0 0 0 5px #ffffffb0,
+    0 0 0 5px color-mix(in srgb, var(--paper) 75%, transparent),
     0 15px 40px #17332613;
 }
 .portrait button {
@@ -57,7 +62,7 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  background: white;
+  background: var(--paper);
   box-shadow: 0 3px 13px #1121351c;
 }
 .welcome h1 {
@@ -71,22 +76,22 @@
   max-width: 100%;
 }
 .welcome p {
-  color: #596466;
+  color: var(--muted);
   margin-bottom: 5px;
   text-align: center;
 }
 .welcome input {
-  border: 1px solid #172e381a;
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px;
   width: 100%;
-  background: #ffffffbd;
+  background: var(--paper);
   text-align: center;
   font-size: 16px;
 }
 .welcome .continue {
-  background: #222d2b;
-  color: white;
+  background: var(--ink);
+  color: var(--paper);
   min-height: 48px;
   border-radius: 12px;
   width: 100%;
@@ -94,8 +99,8 @@
   gap: 12px;
 }
 .welcome .continue:hover:enabled {
-  background: #34463f;
-  color: white;
+  background: color-mix(in srgb, var(--ink) 82%, var(--action));
+  color: var(--paper);
 }
 .links {
   display: flex;
@@ -106,19 +111,19 @@
 .privacy,
 .chooser p {
   font-size: 13px;
-  color: #57615f;
+  color: var(--muted);
   font-weight: 500;
 }
 .welcome button:not(.continue):hover {
-  color: #1e2d29;
+  color: var(--ink);
   text-decoration: underline;
 }
 .chooser {
   padding: 24px 18px;
   border-radius: 18px;
   gap: 12px;
-  background: #ffffff9c;
-  border: 1px solid #fff;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  border: 1px solid var(--paper);
   backdrop-filter: blur(14px);
 }
 .chooser h1 {
@@ -156,7 +161,7 @@
   }
 }
 .placeholder {
-  background: #dce7de;
+  background: var(--tint);
 }
 .portrait .avatar {
   width: 126px;
