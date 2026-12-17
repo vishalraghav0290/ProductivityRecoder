@@ -1,3 +1,4 @@
+import { useDateScroll, useTrackerView } from "./useTrackerView";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -24,7 +25,6 @@ import {
   period,
   scheduled,
   stats,
-  type View,
   type Habit,
 } from "./calendar";
 import { migrate, type Data } from "./storage";
@@ -58,10 +58,7 @@ function App({
   const [today, setToday] = useState(now);
   const [selected, select] = useState<string | null>(null);
   const anchor = selected ?? today;
-  const [view, switchView] = useState<View>(() =>
-    innerWidth < 660 ? "Day" : innerWidth < 1000 ? "Week" : "Month",
-  );
-
+  const [view, switchView] = useTrackerView();
   const [data, setData] = useState(initial.data);
   useEffect(() => {
     if (!localStorage.getItem(initial.id)) {
@@ -76,8 +73,7 @@ function App({
   const [warning, warn] = useState("");
   const [modal, open] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const table = useRef<HTMLDivElement>(null);
-  const touch = useRef([0, 0]);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const [insights, show] = useState(false);
   const [month, pick] = useState(today.slice(0, 7));
   useEffect(() => {
@@ -96,12 +92,12 @@ function App({
   const days = period(anchor, view);
   const first = days[0],
     last = days.at(-1)!;
-  useEffect(() => {
-    const box = table.current;
-    if (!box) return;
-    const cell = box.querySelector<HTMLElement>(".current");
-    box.scrollLeft = cell ? cell.offsetLeft - box.clientWidth * 0.6 : 0;
-  }, [first, view, today, insights]);
+  const [table, recenter] = useDateScroll(
+    anchor,
+    view,
+    insights,
+    settings.size,
+  );
   function save(change: Partial<Data>) {
     const next = { ...data, ...change };
     try {
@@ -227,18 +223,24 @@ function App({
         {warning && !modal && <p role="alert">{warning}</p>}
         <div
           className="toolbar panel"
-          onTouchStart={(e) =>
-            (touch.current = [e.touches[0].clientX, e.touches[0].clientY])
-          }
+          onTouchStart={(e) => {
+            const t = e.touches[0];
+            touch.current =
+              e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+          }}
+          onTouchCancel={() => (touch.current = null)}
           onTouchEnd={(e) => {
-            const dx = e.changedTouches[0].clientX - touch.current[0],
-              dy = e.changedTouches[0].clientY - touch.current[1];
+            const start = touch.current;
+            touch.current = null;
+            if (!start || e.touches.length) return;
+            const dx = e.changedTouches[0].clientX - start.x,
+              dy = e.changedTouches[0].clientY - start.y;
             if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy))
               go(dx < 0 ? 1 : -1);
           }}
         >
           <div className="row">
-            <h1>
+            <h1 aria-live="polite">
               <label className="date">
                 <CalendarDays />
                 {title(days)}
@@ -265,7 +267,14 @@ function App({
             >
               <ChevronRight />
             </button>
-            <button onClick={() => select(null)}>Today</button>
+            <button
+              onClick={() => {
+                select(null);
+                recenter();
+              }}
+            >
+              Today
+            </button>
           </div>
           <div className="metrics">
             <div>
@@ -352,7 +361,11 @@ function App({
                     <tr className="dates">
                       {view !== "Month" && <th>Habit</th>}
                       {days.map((s) => (
-                        <th key={s} className={s === today ? "current" : ""}>
+                        <th
+                          key={s}
+                          data-day={s}
+                          className={s === today ? "current" : ""}
+                        >
                           <button
                             aria-label={"Open " + s}
                             disabled={s > today}
