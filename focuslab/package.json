@@ -9,10 +9,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/notionists-neutral": "^9.4.3",
+    "@fontsource-variable/dm-sans": "^5.2.5",
     "lucide-react": "0.562.0",
-    "@fontsource-variable/dm-sans": "^5.2.5"
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
     "@types/react": "^19.2.5",
