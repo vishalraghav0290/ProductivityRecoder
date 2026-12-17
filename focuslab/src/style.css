@@ -9,6 +9,10 @@ p {
 }
 .app,
 .welcome {
+  color-scheme: light;
+  --urgent: #b12835;
+  --accent: #257052;
+  --tintAmount: 9%;
   --ink: #252c32;
   --muted: #606a72;
   --paper: #fff;
@@ -16,7 +20,7 @@ p {
   --bg: #eff2f4;
   --stroke: #bac4c6;
   --tint: #dfe9e6;
-  --action: var(--accent, #257052);
+  --action: var(--accent);
   --soft: color-mix(in srgb, var(--action) 8%, var(--paper));
   --space: 1;
   color: var(--ink);
@@ -30,7 +34,7 @@ p {
   min-height: 100dvh;
   background: var(--bg) center/cover fixed;
 }
-.app.Dark {
+:is(.app, .welcome).Dark {
   --ink: #eff3f6;
   --muted: #bac1c9;
   --line: #383e43;
@@ -39,10 +43,12 @@ p {
   --tint: #203634;
   --stroke: #707b82;
   --action: color-mix(in srgb, var(--accent), white 52%);
+  --urgent: #ff969b;
+  --tintAmount: 14%;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  .app.System {
+  :is(.app, .welcome).System {
     --ink: #eff3f6;
     --muted: #bac1c9;
     --line: #383e43;
@@ -51,6 +57,8 @@ p {
     --tint: #203634;
     --stroke: #707b82;
     --action: color-mix(in srgb, var(--accent), white 52%);
+    --urgent: #ff969b;
+    --tintAmount: 14%;
     color-scheme: dark;
   }
 }
@@ -674,7 +682,7 @@ dialog .segments button {
   right: 14px;
   top: 14px;
 }
-dialog input:not([type="checkbox"]),
+dialog input:not([type="checkbox"], [type="radio"]),
 .import input {
   display: block;
   background: var(--bg);
@@ -704,7 +712,7 @@ dialog input:not([type="checkbox"]),
 }
 .danger,
 [role="alert"] {
-  color: #bb3835;
+  color: var(--urgent);
 }
 form .row {
   flex-wrap: wrap;

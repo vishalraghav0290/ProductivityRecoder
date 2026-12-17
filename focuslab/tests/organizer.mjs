@@ -8,7 +8,7 @@ import {
   detach,
   localTime,
 } from "../src/organizer.ts";
-import { load, persist, defaults } from "../src/storage.ts";
+import { load, persist, defaults, savedTheme } from "../src/storage.ts";
 import { report } from "../src/report.ts";
 
 test("a checklist permits multiple selections and a choice only one", () => {
@@ -97,4 +97,22 @@ test("calendar downloads preserve the instant, escape labels and exclude note co
   assert.ok(text.split("\r\n").every((l) => Buffer.byteLength(l) <= 75));
   assert.ok(text.includes("BEGIN:VALARM"));
   assert.ok(!text.includes("private"));
+});
+
+test("the welcome screen follows each profile's appearance without rewriting it", () => {
+  const storage = new Map([
+    ["habitweft.v1.night", JSON.stringify({ settings: { theme: "Dark" } })],
+    ["habitweft.v1.day", JSON.stringify({ settings: { theme: "Light" } })],
+    ["habitweft.v1.old", "{}"],
+    ["habitweft.v1.broken", "{"],
+  ]);
+  globalThis.localStorage = { getItem: (key) => storage.get(key) ?? null };
+  try {
+    assert.equal(savedTheme("night"), "Dark");
+    assert.equal(savedTheme("day"), "Light");
+    for (const user of ["old", "new", "broken"])
+      assert.equal(savedTheme(user), "System");
+  } finally {
+    delete globalThis.localStorage;
+  }
 });

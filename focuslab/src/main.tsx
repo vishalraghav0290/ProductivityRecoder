@@ -2,6 +2,7 @@ import { useDateScroll, useTrackerView } from "./useTrackerView";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Bell,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -21,8 +22,6 @@ import "./organizer.css";
 import { Organizer } from "./Organizer";
 import { useReminderClock } from "./Reminders";
 import { isDue } from "./organizer";
-import { Bell } from "lucide-react";
-const pages = ["Tracker", "Insights", "Notes", "Reminders"] as const;
 import {
   buckets,
   date,
@@ -40,6 +39,8 @@ import { Chart, weekday } from "./Chart";
 import { Export } from "./Export";
 
 import { remembered, Welcome, Avatar, type Session } from "./Profile";
+
+const pages = ["Tracker", "Insights", "Notes", "Reminders"] as const;
 const now = () => key(new Date());
 const format = (s: string, options: Intl.DateTimeFormatOptions) =>
   date(s).toLocaleDateString("en-US", options);
@@ -76,13 +77,6 @@ function App({
     }
   }, [initial]);
   const { habits, settings, journal } = data;
-  useEffect(() => {
-    try {
-      localStorage.setItem("habitweft.theme." + profile.id, settings.theme);
-    } catch {
-      /* The saved profile still contains its theme. */
-    }
-  }, [profile.id, settings.theme]);
   const [warning, warn] = useState("");
   const [modal, open] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);

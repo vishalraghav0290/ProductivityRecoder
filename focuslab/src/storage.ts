@@ -18,7 +18,7 @@ export type Data = {
 };
 export const defaults: Settings = {
   accent: "#29825e",
-  theme: "Light",
+  theme: "System",
   size: "Regular",
   radius: 16,
   photo: "",
@@ -38,6 +38,18 @@ export function create(
     plans: [{ from: start, days }],
     checks: [],
   };
+}
+export function savedTheme(user: string) {
+  try {
+    const settings = JSON.parse(
+      localStorage.getItem("habitweft.v1." + user) ?? "null",
+    )?.settings;
+    if (settings?.theme === "Light" || settings?.theme === "Dark")
+      return settings.theme;
+  } catch {
+    // The entry screen handles an unreadable profile when the user opens it.
+  }
+  return defaults.theme;
 }
 export function load(today: string, user: string) {
   const id = "habitweft.v1." + user;

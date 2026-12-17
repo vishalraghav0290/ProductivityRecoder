@@ -1,7 +1,7 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { ArrowRight, Plus, Shuffle } from "lucide-react";
 import { key } from "./calendar";
-import { load } from "./storage";
+import { load, savedTheme } from "./storage";
 
 export type Profile = { id: string; name: string; seed: string; user: string };
 export type Session = { profile: Profile; initial: ReturnType<typeof load> };
@@ -81,6 +81,7 @@ export function Welcome({
   const [opening, transition] = useState(false);
   const [error, fail] = useState("");
   const profiles = readProfiles();
+  const theme = useMemo(() => savedTheme(draft.user), [draft.user]);
   function proceed() {
     if (opening || !draft.name.trim()) return;
     try {
@@ -99,7 +100,7 @@ export function Welcome({
     }
   }
   return (
-    <div className={"welcome" + (opening ? " entering" : "")}>
+    <div className={"welcome " + theme + (opening ? " entering" : "")}>
       <div className="wordmark">Habitweft</div>
       {mode === "list" ? (
         <section className="chooser glass">
