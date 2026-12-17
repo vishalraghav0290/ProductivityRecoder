@@ -37,8 +37,8 @@ Publish on the existing origin to retain access to saved data. Set the canonical
 
 ## Layout review
 
-[Welcome](docs/welcome.webp) · [Desktop](docs/layout-0.webp) · [Mobile](docs/mobile.webp)
+[Welcome](docs/welcome.webp) · [Desktop](docs/layout-0.webp) · [Phone](docs/mobile.webp) · [Phone week](docs/phone-week.webp) · [Tablet](docs/tablet.webp)
 
-The screenshots use fictional check-ins. The desktop view opens with a month grid, the tablet view with a week and the phone view with a single day.
+The screenshots use fictional check-ins. Phones open in Day, tablets in Week and wide desktops in Month. The default adapts to rotation until you explicitly choose a view. On a phone, Week shows seven checks under each habit. Scroll the month grid sideways to review more dates, or tap Today to bring the current column back into view.
 
 ![Monthly habit grid and daily progress](docs/layout-0.webp)
