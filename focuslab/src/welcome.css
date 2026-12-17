@@ -155,3 +155,9 @@
     }
   }
 }
+.placeholder {
+  background: #dce7de;
+}
+.portrait .avatar {
+  width: 126px;
+}
