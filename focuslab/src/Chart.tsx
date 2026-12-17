@@ -1,4 +1,5 @@
-import { buckets, date, stats, type Habit, type View } from "./calendar";
+import { useState } from "react";
+import { date, buckets, stats, type Habit, type View } from "./calendar";
 export const weekday = (s: string) =>
   date(s).toLocaleString("en-US", { weekday: "short" });
 export function Chart({
@@ -12,62 +13,147 @@ export function Chart({
   today: string;
   view: View;
 }) {
-  const { done, total, rate } = stats(habits, days, today);
-  const points =
-    view === "Day"
-      ? habits
-          .filter((h) => stats([h], days, today).total)
-          .map((h) => ({ label: h.name, ...stats([h], days, today) }))
-      : buckets(days, view).map((group) => ({
-          label:
-            view === "Week"
-              ? weekday(group[0])
-              : group
-                  .map((s) => date(s).getDate())
-                  .filter((_, i) => !i || i === group.length - 1)
-                  .join("–"),
-          ...stats(habits, group, today),
-        }));
+  const [hover, focus] = useState<string>();
+  const [weekly, group] = useState(false);
+  const byWeek = weekly && view === "Month";
+  const groups = buckets(days, byWeek ? "Month" : "Week");
+  const points = groups.map((g, i) => {
+    const first = g[0],
+      last = g.at(-1)!;
+    const stat = stats(habits, g, today);
+    const label =
+      view === "Week"
+        ? weekday(first)
+        : date(first).getDate() +
+          (last === first ? "" : "–" + date(last).getDate());
+    return {
+      ...stat,
+      first,
+      label,
+      x: (100 * (i + 0.5)) / groups.length,
+      y: 100 - (stat.rate ?? 0),
+    };
+  });
+  const active = points.find((p) => p.first === hover && p.total);
+  const lines = points
+    .reduce<(typeof points)[]>(
+      (paths, p) => {
+        if (p.rate === null) paths.push([]);
+        else paths.at(-1)!.push(p);
+        return paths;
+      },
+      [[]],
+    )
+    .filter((g) => g.length);
+  const day = points[0];
+  if (view === "Day")
+    return (
+      <section className="panel chart dayChart">
+        <h2>Daily progress</h2>
+        <p>
+          {day.total
+            ? day.done + " of " + day.total + " completed"
+            : "Nothing scheduled for this date."}
+        </p>
+        <progress value={day.done} max={day.total || 1} />
+        {day.total > day.done && (
+          <p>
+            Remaining ·{" "}
+            {habits
+              .filter(
+                (h) =>
+                  stats([h], days, today).total && !h.checks.includes(days[0]),
+              )
+              .map((h) => h.name)
+              .join(", ")}
+          </p>
+        )}
+      </section>
+    );
   return (
     <section className="panel chart">
-      <h2>
-        {view === "Month" ? "Weekly" : view === "Day" ? "Habit" : "Daily"}{" "}
-        progress
-      </h2>
-      <div className="metric">
-        <strong>{rate === null ? "—" : rate + "%"}</strong>
+      <div className="chartTop">
+        <h2>Progress</h2>
         <span>
-          {done} of {total} completed
+          {active
+            ? active.label +
+              " · " +
+              active.done +
+              "/" +
+              active.total +
+              " · " +
+              active.rate +
+              "%"
+            : ""}
         </span>
+        {view === "Month" && (
+          <select
+            aria-label="Chart interval"
+            value={byWeek ? "Weekly" : "Daily"}
+            onChange={(e) => group(e.target.value === "Weekly")}
+          >
+            <option>Daily</option>
+            <option>Weekly</option>
+          </select>
+        )}
       </div>
-      {view === "Day" ? (
-        <div className="breakdown">
-          {points.map((p, i) => (
-            <div key={i}>
+      <div className="plot" onPointerLeave={() => focus(undefined)}>
+        {[0, 50, 100].map((n) => (
+          <div key={n} className="axis" style={{ bottom: n + "%" }}>
+            <span>{n}%</span>
+          </div>
+        ))}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="currentColor" stopOpacity=".24" />
+              <stop offset="1" stopColor="currentColor" stopOpacity=".025" />
+            </linearGradient>
+          </defs>
+          {lines.map((g) => {
+            const path = "M" + g.map((p) => p.x + "," + p.y).join(" L");
+            return (
+              <g key={g[0].first}>
+                <path d={path + " V100 H" + g[0].x + " Z"} fill="url(#fill)" />
+                <path
+                  d={path}
+                  vectorEffect="non-scaling-stroke"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  fill="none"
+                />
+              </g>
+            );
+          })}
+        </svg>
+        {points.map((p, i) => (
+          <div
+            key={p.first}
+            className="point"
+            role="img"
+            aria-label={
+              p.label + " " + (p.total ? p.done + " of " + p.total : "No data")
+            }
+            tabIndex={p.total ? 0 : undefined}
+            onPointerEnter={() => focus(p.first)}
+            onFocus={() => focus(p.first)}
+            onBlur={() => focus(undefined)}
+          >
+            {p.total > 0 && <i style={{ top: p.y + "%" }} />}
+            <span className={i % 5 !== 0 && points.length > 7 ? "minor" : ""}>
               {p.label}
-              <b>{p.done ? "Done" : "Open"}</b>
-            </div>
-          ))}
-          {!total && "Nothing scheduled."}
-        </div>
-      ) : (
-        <div className="plot">
-          {points.map((p) => (
-            <div
-              key={p.label}
-              tabIndex={0}
-              className="bar"
-              aria-label={p.label + ": " + p.done + " of " + p.total}
-            >
-              <div className="track">
-                <i style={{ height: (p.rate ?? 0) + "%" }} />
-                <small>{p.total ? p.done + "/" + p.total : "—"}</small>
-              </div>
-              {p.label}
-            </div>
-          ))}
-        </div>
-      )}
+            </span>
+          </div>
+        ))}
+        {!lines.length && (
+          <span className="empty">No scheduled habits in this period</span>
+        )}
+      </div>
     </section>
   );
 }
