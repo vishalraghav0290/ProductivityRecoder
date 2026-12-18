@@ -8,7 +8,6 @@ import {
   ListChecks,
   CircleDot,
   Pin,
-  PinOff,
   Plus,
   Search,
   Trash2,
@@ -105,7 +104,13 @@ export function Notes({ notes, reminders, edit, remind, update }: NotesProps) {
             placeholder="Search notes"
           />
         </label>
-        <button className="primary" onClick={() => edit(newNote())}>
+        <button
+          className="primary"
+          onClick={() => {
+            search("");
+            edit(newNote());
+          }}
+        >
           <Plus />
           New note
         </button>
@@ -143,9 +148,10 @@ export function Notes({ notes, reminders, edit, remind, update }: NotesProps) {
                   <button
                     aria-label={(n.pinned ? "Unpin " : "Pin ") + title}
                     aria-pressed={n.pinned}
+                    title={n.pinned ? "Unpin note" : "Pin note"}
                     onClick={toggle}
                   >
-                    {n.pinned ? <PinOff /> : <Pin />}
+                    <Pin fill={n.pinned ? "currentColor" : "none"} />
                   </button>
                 </div>
                 <h2>

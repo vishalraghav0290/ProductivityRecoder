@@ -216,9 +216,11 @@ export function ReminderForm({
   const [link, attach] = useState(original.noteId ?? "");
   const [error, fail] = useState("");
   function quick(minutes: number) {
-    const later = new Date();
-    if (minutes) later.setMinutes(later.getMinutes() + minutes);
-    else {
+    const later = new Date(
+      Math.ceil(Date.now() / 60000) * 60000 + minutes * 60000,
+    );
+    if (!minutes) {
+      later.setTime(Date.now());
       later.setDate(later.getDate() + 1);
       later.setHours(9, 0);
     }
