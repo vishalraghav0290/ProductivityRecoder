@@ -1,3 +1,4 @@
+import type { Note, Reminder } from "./organizer";
 import { daily, key, date, type Habit } from "./calendar.ts";
 export type Settings = {
   accent: string;
@@ -8,6 +9,8 @@ export type Settings = {
   glass: boolean;
 };
 export type Data = {
+  notes: Note[];
+  reminders: Reminder[];
   habits: Habit[];
   journal: Record<string, { mood: number; motivation: number }>;
   settings: Settings;
@@ -15,7 +18,7 @@ export type Data = {
 };
 export const defaults: Settings = {
   accent: "#29825e",
-  theme: "Light",
+  theme: "System",
   size: "Regular",
   radius: 16,
   photo: "",
@@ -36,6 +39,18 @@ export function create(
     checks: [],
   };
 }
+export function savedTheme(user: string) {
+  try {
+    const settings = JSON.parse(
+      localStorage.getItem("habitweft.v1." + user) ?? "null",
+    )?.settings;
+    if (settings?.theme === "Light" || settings?.theme === "Dark")
+      return settings.theme;
+  } catch {
+    // The entry screen handles an unreadable profile when the user opens it.
+  }
+  return defaults.theme;
+}
 export function load(today: string, user: string) {
   const id = "habitweft.v1." + user;
   const saved = localStorage.getItem(id);
@@ -53,9 +68,13 @@ export function load(today: string, user: string) {
               "Meditate",
               "Write journal",
             ].map((n, i) => create(n, i, today)),
+        notes: [],
+        reminders: [],
         journal: {},
         settings: defaults,
       };
+  data.notes ??= [];
+  data.reminders ??= [];
   data.settings = { ...defaults, ...data.settings };
   data.settings.photo ||= localStorage.getItem(id + ".background") ?? "";
   return { id, data, legacy: !!old, user };
