@@ -101,7 +101,10 @@ export function Welcome({
   }
   return (
     <div className={"welcome " + theme + (opening ? " entering" : "")}>
-      <div className="wordmark">Habitweft</div>
+      <header className="welcomeBrand">
+        <div className="wordmark">Habitweft</div>
+        {!profiles.length && <p>Free daily habit tracker</p>}
+      </header>
       {mode === "list" ? (
         <section className="chooser glass">
           <h1>Choose a profile</h1>
@@ -197,9 +200,10 @@ export function Welcome({
           </div>
         </form>
       )}
-      <p className="privacy">
-        Saved in this browser only. No password required.
-      </p>
+      <div className="privacy">
+        <p>Saved in this browser only. No password required.</p>
+        <a href="./guide.html">How Habitweft works</a>
+      </div>
     </div>
   );
 }
