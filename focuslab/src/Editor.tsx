@@ -11,7 +11,7 @@ import {
   ArrowUp,
   ArrowDown,
 } from "lucide-react";
-import { daily, type Habit } from "./calendar";
+import { daily, period, type Habit } from "./calendar";
 import { create, defaults, photo, type Settings } from "./storage";
 export const icons = [
   Droplets,
@@ -51,17 +51,32 @@ export function Editor({
   const [name, setName] = useState(habit?.name ?? "");
   const [icon, setIcon] = useState(habit?.icon ?? 0);
   const [days, setDays] = useState(habit?.plans.at(-1)?.days ?? daily);
-  const [start, setStart] = useState(habit?.start ?? today);
+  const current = habit?.plans.at(-1);
+  const [flexible, setFlexible] = useState(!!current?.weekly);
+  const [target, setTarget] = useState(current?.weekly ?? 3);
+  const [chosenStart, setStart] = useState<string>();
+  const start = chosenStart ?? (flexible ? period(today, "Week")[0] : today);
+  const weekly = flexible ? target : undefined;
+  const valid = !!name.trim() && (flexible || days.length > 0);
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!name.trim() || !days.length) return;
-        if (!habit) return save(create(name.trim(), icon, start, days));
-        const plans = [
-          ...habit.plans.filter((p) => p.from < today),
-          { from: today, days },
-        ];
+        if (!valid) return;
+        const active = flexible ? daily : days;
+        if (!habit)
+          return save(create(name.trim(), icon, start, active, weekly));
+        const unchanged =
+          current?.weekly === weekly &&
+          (flexible ||
+            (current?.days.length === days.length &&
+              days.every((d) => current.days.includes(d))));
+        const plans = unchanged
+          ? habit.plans
+          : [
+              ...habit.plans.filter((p) => p.from < today),
+              { from: today, days: active, weekly },
+            ];
         save({ ...habit, name: name.trim(), icon, plans });
       }}
     >
@@ -114,22 +129,69 @@ export function Editor({
           />
         </label>
       )}
-      <div>Repeat {habit ? "from today" : ""}</div>
-      <div className="choices">
-        {daily.map((d, i) => (
+      <div className="repeatOptions">
+        <div>Repeat{habit ? " from today" : ""}</div>
+        <div className="segments" role="group" aria-label="Repeat schedule">
           <button
-            key={d}
             type="button"
-            aria-pressed={days.includes(d)}
-            onClick={() =>
-              setDays(
-                days.includes(d) ? days.filter((x) => x !== d) : [...days, d],
-              )
-            }
+            aria-pressed={!flexible}
+            onClick={() => setFlexible(false)}
           >
-            {"MTWTFSS"[i]}
+            Specific days
           </button>
-        ))}
+          <button
+            type="button"
+            aria-pressed={flexible}
+            onClick={() => setFlexible(true)}
+          >
+            Any days
+          </button>
+        </div>
+        <div
+          className="choices weekdays"
+          role="group"
+          aria-label={flexible ? "Days per week" : "Weekdays"}
+        >
+          {daily.map((d, i) => (
+            <button
+              key={d}
+              type="button"
+              aria-label={
+                flexible
+                  ? i + 1 + (i ? " days" : " day") + " per week"
+                  : [
+                      "Monday",
+                      "Tuesday",
+                      "Wednesday",
+                      "Thursday",
+                      "Friday",
+                      "Saturday",
+                      "Sunday",
+                    ][i]
+              }
+              aria-pressed={flexible ? target === i + 1 : days.includes(d)}
+              onClick={() =>
+                flexible
+                  ? setTarget(i + 1)
+                  : setDays(
+                      days.includes(d)
+                        ? days.filter((x) => x !== d)
+                        : [...days, d],
+                    )
+              }
+            >
+              {flexible ? i + 1 : "MTWTFSS"[i]}
+            </button>
+          ))}
+        </div>
+        {flexible && (
+          <p className="goalHint" aria-live="polite">
+            {target === 7
+              ? "All 7 days"
+              : "Any " + target + (target === 1 ? " day" : " days")}{" "}
+            each week. Resets Monday.
+          </p>
+        )}
       </div>
       {habit && (
         <div className="row">
@@ -153,7 +215,7 @@ export function Editor({
           </button>
         </div>
       )}
-      <button className="primary" disabled={!name.trim() || !days.length}>
+      <button className="primary" disabled={!valid}>
         {habit ? "Save changes" : "Add habit"}
       </button>
     </form>

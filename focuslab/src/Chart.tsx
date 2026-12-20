@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { date, buckets, stats, type Habit, type View } from "./calendar";
+import {
+  date,
+  buckets,
+  stats,
+  planAt,
+  type Habit,
+  type View,
+} from "./calendar";
 export const weekday = (s: string) =>
   date(s).toLocaleString("en-US", { weekday: "short" });
 export function Chart({
@@ -20,7 +27,7 @@ export function Chart({
   const points = groups.map((g, i) => {
     const first = g[0],
       last = g.at(-1)!;
-    const stat = stats(habits, g, today);
+    const stat = stats(habits, g, today, byWeek ? "Month" : "Day");
     const label =
       view === "Week"
         ? weekday(first)
@@ -46,6 +53,9 @@ export function Chart({
     )
     .filter((g) => g.length);
   const day = points[0];
+  const flexible = habits.some((h) =>
+    days.some((d) => d <= today && planAt(h, d)?.weekly),
+  );
   if (view === "Day")
     return (
       <section className="panel chart dayChart">
@@ -53,8 +63,13 @@ export function Chart({
         <p>
           {day.total
             ? day.done + " of " + day.total + " completed"
-            : "Nothing scheduled for this date."}
+            : flexible
+              ? "No fixed tasks today. Check in on any weekly goal."
+              : "Nothing scheduled for this date."}
         </p>
+        {flexible && day.total > 0 && (
+          <p>Unmarked flexible days don’t count as misses.</p>
+        )}
         <progress value={day.done} max={day.total || 1} />
         {day.total > day.done && (
           <p>
@@ -151,9 +166,20 @@ export function Chart({
           </div>
         ))}
         {!lines.length && (
-          <span className="empty">No scheduled habits in this period</span>
+          <span className="empty">
+            {flexible
+              ? "Check in on any day to start the chart"
+              : "No scheduled habits in this period"}
+          </span>
         )}
       </div>
+      {flexible && (
+        <p className="goalHint">
+          {byWeek
+            ? "Flexible goals reset Monday. Unfilled slots count in the month containing Sunday."
+            : "Daily points include flexible habits only on checked days. Weekly credit stops at the goal."}
+        </p>
+      )}
     </section>
   );
 }
