@@ -28,9 +28,12 @@ import {
   key,
   move,
   period,
+  planAt,
+  weeklyGoal,
   scheduled,
   stats,
   type Habit,
+  type View,
 } from "./calendar";
 import { migrate, persist, type Data } from "./storage";
 import { Appearance, Badge, Editor } from "./Editor";
@@ -53,6 +56,37 @@ function title(days: string[]) {
     month: "short",
     year: "numeric",
   }).formatRange(date(first), date(last));
+}
+
+function GoalLabel({
+  habit,
+  view,
+  through,
+  today,
+}: {
+  habit: Habit;
+  view: View;
+  through: string;
+  today: string;
+}) {
+  const target = planAt(habit, through)?.weekly;
+  if (!target) return null;
+  const days = target === 1 ? "1 day" : target + " days";
+  if (view === "Month") return <small className="quota">{days} / week</small>;
+
+  const goal = weeklyGoal(habit, through, today);
+  if (!goal) return null;
+  const met = goal.done === goal.target;
+  const progress = goal.done + "/" + goal.target;
+  const label =
+    view === "Week"
+      ? met
+        ? "Goal met"
+        : "Any " + days
+      : met
+        ? "Goal met · " + progress
+        : progress + " this week";
+  return <small className={met ? "quota met" : "quota"}>{label}</small>;
 }
 
 function App({
@@ -141,7 +175,7 @@ function App({
   const visible = habits.filter(
     (h) => h.start <= last && (!h.end || h.end > first),
   );
-  const summary = stats(habits, days, today);
+  const summary = stats(habits, days, today, view);
   const go = (n: number) => {
     const next = move(anchor, view, n);
     if (period(next, view)[0] <= today && next >= "1900-01-01")
@@ -437,7 +471,7 @@ function App({
                       </thead>
                       <tbody>
                         {visible.map((h) => {
-                          const count = stats([h], days, today);
+                          const count = stats([h], days, today, view);
                           return (
                             <tr key={h.id}>
                               <th scope="row">
@@ -446,7 +480,15 @@ function App({
                                   onClick={() => open(h.id)}
                                 >
                                   <Badge icon={h.icon} />
-                                  <span>{h.name}</span>
+                                  <span>
+                                    {h.name}
+                                    <GoalLabel
+                                      habit={h}
+                                      view={view}
+                                      through={last > today ? today : last}
+                                      today={today}
+                                    />
+                                  </span>
                                 </button>
                               </th>
                               {days.map((s) => {
@@ -460,7 +502,11 @@ function App({
                                       <button
                                         aria-pressed={checked}
                                         aria-label={h.name + " " + s}
-                                        className="check"
+                                        className={
+                                          planAt(h, s)?.weekly
+                                            ? "check flexible"
+                                            : "check"
+                                        }
                                         disabled={s > today}
                                         onClick={() => toggle(h, s)}
                                       >
@@ -473,8 +519,14 @@ function App({
                                 );
                               })}
                               <td className="count">
-                                {count.done}
-                                <span>/{count.total}</span>
+                                {count.total ? (
+                                  <>
+                                    {count.done}
+                                    <span>/{count.total}</span>
+                                  </>
+                                ) : (
+                                  "–"
+                                )}
                               </td>
                             </tr>
                           );
@@ -490,17 +542,26 @@ function App({
                   <section className="analysis">
                     <h2>By habit</h2>
                     {visible.map((h) => {
-                      const p = stats([h], days, today);
+                      const p = stats([h], days, today, view);
+                      const goal =
+                        view === "Day" && planAt(h, anchor)?.weekly
+                          ? weeklyGoal(h, anchor, today)
+                          : undefined;
+                      const done = goal?.done ?? p.done;
+                      const total = goal?.target ?? p.total;
                       return (
                         <div key={h.id}>
                           <Badge icon={h.icon} />
-                          <span>{h.name}</span>
+                          <span>
+                            {h.name}
+                            {goal && <small className="quota">This week</small>}
+                          </span>
                           <progress
                             aria-label={h.name}
-                            value={p.done}
-                            max={p.total || 1}
+                            value={done}
+                            max={total || 1}
                           />
-                          {p.done}/{p.total}
+                          {total ? done + "/" + total : "–"}
                         </div>
                       );
                     })}

@@ -1,4 +1,5 @@
 export type View = "Day" | "Week" | "Month";
+export type Plan = { from: string; days: number[]; weekly?: number };
 export type Habit = {
   id: string;
   name: string;
@@ -6,7 +7,7 @@ export type Habit = {
   start: string;
   end?: string;
   checks: string[];
-  plans: { from: string; days: number[] }[];
+  plans: Plan[];
 };
 export const daily = [1, 2, 3, 4, 5, 6, 0];
 export const key = (d: Date) =>
@@ -37,24 +38,97 @@ export function period(s: string, v: View) {
   const length = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   return Array.from({ length }, (_, i) => shift(s.slice(0, 8) + "01", i));
 }
-export function scheduled(h: Habit, s: string) {
-  const plan = h.plans.findLast((p) => p.from <= s);
-  return (
-    s >= h.start &&
-    (!h.end || s < h.end) &&
-    !!plan?.days.includes(date(s).getDay())
-  );
+export function planAt(h: Habit, s: string) {
+  if (s < h.start || (h.end && s >= h.end)) return;
+  return h.plans.findLast((p) => p.from <= s);
 }
-export function stats(habits: Habit[], dates: string[], today: string) {
+export function scheduled(h: Habit, s: string) {
+  const plan = planAt(h, s);
+  return !!plan && (!!plan.weekly || plan.days.includes(date(s).getDay()));
+}
+
+export function changeSchedule(
+  h: Habit,
+  today: string,
+  days: number[],
+  weekly?: number,
+) {
+  const current = h.plans.at(-1);
+  if (
+    current?.weekly === weekly &&
+    (weekly ||
+      (current?.days.length === days.length &&
+        days.every((d) => current.days.includes(d))))
+  )
+    return h.plans;
+
+  // A weekly goal replaces this week's schedule so earlier checks count once.
+  const monday = period(today, "Week")[0];
+  const from = weekly ? (h.start > monday ? h.start : monday) : today;
+  return [
+    ...h.plans.filter((p) => p.from < from),
+    { from, days: weekly ? daily : days, weekly },
+  ];
+}
+
+// A target change adjusts this week's goal, preserving earlier check-ins.
+// A switch to fixed weekdays or an archive ends the flexible part of the week.
+export function weeklyGoal(h: Habit, s: string, today: string) {
+  const week = period(s, "Week");
+  const active = week.filter((d) => d <= today && planAt(h, d)?.weekly);
+  if (!active.length) return;
+  const last = active.at(-1)!;
+  const target = planAt(h, last)!.weekly!;
+  const checks = active.filter((d) => h.checks.includes(d));
+  const done = Math.min(target, checks.length);
+  const end = week[6];
+  const through = end > today ? today : end;
+  return {
+    monday: week[0],
+    end,
+    target,
+    done,
+    credited: checks.slice(0, target),
+    extra: checks.slice(target),
+    remaining: last === through && (!h.end || h.end > end) ? target - done : 0,
+  };
+}
+export function stats(
+  habits: Habit[],
+  dates: string[],
+  today: string,
+  view: View = dates.length === 1 ? "Day" : "Week",
+) {
   let done = 0,
     total = 0;
-  for (const s of dates)
-    if (s <= today)
-      for (const h of habits)
-        if (scheduled(h, s)) {
+  const groups = buckets(dates, "Month");
+  for (const h of habits) {
+    for (const group of groups) {
+      let flexible = false;
+      for (const s of group) {
+        if (s > today) continue;
+        const plan = planAt(h, s);
+        if (!plan) continue;
+        if (plan.weekly) {
+          if (view !== "Day") flexible = true;
+          else if (h.checks.includes(s)) {
+            done++;
+            total++;
+          }
+        } else if (plan.days.includes(date(s).getDay())) {
           total++;
           if (h.checks.includes(s)) done++;
         }
+      }
+      if (!flexible) continue;
+      const goal = weeklyGoal(h, group[0], today)!;
+      // Count an earned check on its actual date. Only the portion containing
+      // Sunday owns open slots, so a month boundary never doubles the quota.
+      const credit = goal.credited.filter((d) => group.includes(d)).length;
+      done += credit;
+      total += credit + (group.includes(goal.end) ? goal.remaining : 0);
+    }
+  }
   return { done, total, rate: total ? Math.round((done / total) * 100) : null };
 }
 export function buckets(days: string[], v: View) {

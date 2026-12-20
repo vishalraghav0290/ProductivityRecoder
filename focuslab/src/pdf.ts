@@ -121,11 +121,15 @@ export function pdf(r: Report) {
     muted,
   );
   const { done, total, rate } = r.summary;
+  const flexible = r.habits.some((row) => row.weeklyGoals);
   doc.setFillColor(light).roundedRect(left, 142, width, 78, 9, 9, "F");
   [
     [percent(rate), "Completion"],
-    [done + " / " + total, "Scheduled checks done"],
-    [r.perfectDays + " / " + r.trackedDays, "Days with all habits done"],
+    [
+      done + " / " + total,
+      flexible ? "Checks toward goals" : "Scheduled checks done",
+    ],
+    [r.perfectDays + " / " + r.trackedDays, "Days at 100%"],
   ].forEach(([value, caption], i) => {
     text(value, left + 17 + 162 * i, 177, 21, i ? ink : green, true);
     text(caption, left + 17 + 162 * i, 199, 10, muted);
@@ -134,7 +138,9 @@ export function pdf(r: Report) {
   if (r.view !== "Day") {
     text("Daily completion", left, y, 14, ink, true);
     text(
-      "Each bar shows the share of scheduled habits completed.",
+      flexible
+        ? "Flexible days count here only when checked. Weekly totals cap credit at the goal."
+        : "Each bar shows the share of scheduled habits completed.",
       left,
       y + 17,
       10,
@@ -199,6 +205,17 @@ export function pdf(r: Report) {
       tableHeading();
     }
     label(row.name, left, y, 274);
+    const targets = [...new Set(row.weeklyGoals?.map((g) => g.target))];
+    if (targets.length)
+      text(
+        targets.length === 1 ? "Any " + targets[0] + "/wk" : "Flexible",
+        380,
+        y,
+        9,
+        muted,
+        false,
+        "right",
+      );
     text(row.done + " / " + row.total, 439, y, 11, ink, false, "right");
     text(percent(row.rate), right, y, 11, green, true, "right");
     doc.setFillColor(light).rect(451, y - 7, 55, 5, "F");
@@ -282,7 +299,9 @@ export function pdf(r: Report) {
     doc.setPage(i);
     line(785);
     text(
-      "Completion = checks done / scheduled checks. Rest days and future dates are excluded.",
+      flexible
+        ? "Weekly targets reset Monday. Any unfilled slots count in the month containing Sunday."
+        : "Completion = checks done / scheduled checks. Rest days and future dates are excluded.",
       left,
       804,
       9,

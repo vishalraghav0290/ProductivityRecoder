@@ -1277,3 +1277,40 @@ dialog h2 {
     transform: scale(0.92);
   }
 }
+
+.repeatOptions {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+dialog .repeatOptions .weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+dialog .weekdays button {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.goalHint,
+.quota {
+  color: var(--muted);
+  font-size: 0.84em;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.quota {
+  display: block;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.quota.met {
+  color: var(--action);
+  font-weight: 650;
+}
+table .check.flexible {
+  border-radius: 50%;
+}
+.chart .goalHint {
+  margin-top: 12px;
+}
