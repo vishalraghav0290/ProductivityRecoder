@@ -29,13 +29,14 @@ export function create(
   icon: number,
   start: string,
   days = daily,
+  weekly?: number,
 ): Habit {
   return {
     id: crypto.randomUUID(),
     name,
     icon,
     start,
-    plans: [{ from: start, days }],
+    plans: [{ from: start, days, weekly }],
     checks: [],
   };
 }
