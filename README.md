@@ -15,8 +15,11 @@ The welcome screen is a convenience for a shared device. Anyone using the same b
 ## Using the tracker
 
 - Tap a date to open a day. Swipe the date controls or use the arrows to move by day, Monday-based week or calendar month. Today follows the device's local date.
-- Tap a habit to rename, reorder, schedule, archive or delete it. Archive preserves today and stops future tracking. Use the settings icon beside My habits to undo an archive. Schedule changes apply from today. Choose an earlier start date when adding a habit to fill in history.
-- The chart counts completed checks divided by scheduled opportunities through today. It excludes future days and rest days. Switch the monthly graph between daily and weekly rates. Weeks start on Monday and stop at month boundaries. A dash means no scheduled opportunities. Ratings run from 1 to 5. Tap the selected rating again to clear it.
+- Tap a habit to rename, reorder, schedule, archive or delete it. Archive preserves today and stops future tracking. Use the settings icon beside My habits to undo an archive.
+- Choose **Specific days** for a fixed schedule. Edits apply from today. For a flexible goal, choose **Any days** and pick 1–7 days a week. New flexible habits default to this Monday so you can log earlier days. You can change the start date before adding the habit.
+- A flexible goal uses distinct dates from Monday through Sunday. With a goal of three, Tuesday, Friday and Saturday earn 3/3. A fourth check stays in the log. Switching to a weekly target or editing it counts this week's earlier checks and leaves previous weeks alone.
+- Daily charts skip unmarked flexible days. Week and Month cap credit at the weekly target. Each credited check counts in the month you logged it for. The month containing Sunday includes any remaining checks needed, so a week spanning two months has one target. Switch the monthly graph between daily and weekly rates.
+- Ratings run from 1 to 5. Tap the selected rating again to clear it.
 - Appearance controls theme, row size, accent, corner radius, optional frosted panels and an optional local background image.
 
 ## Notes and reminders
@@ -32,7 +35,7 @@ The welcome screen is a convenience for a shared device. Anyone using the same b
 Select Export (the download icon on phones), choose Day, Week or Month, then pick your date. The name and ratings switches start off. Both downloads include habit names and exclude notes and reminders. Check them before sharing.
 
 - PDF gives a period summary, completion by habit and the dates each habit was completed. Week and month reports include a daily chart and log. Dates after today are excluded.
-- JSON gives daily totals and lists completed and unchecked dates for each habit. This format keeps exact text for non-Latin labels and works well for analysis in ChatGPT.
+- JSON gives daily totals, completed dates and unchecked fixed dates. For flexible habits, `weeklyGoals` includes the target, credited dates, extra dates and remaining checks when the period includes Sunday. This format keeps exact text for non-Latin labels and works well for analysis in ChatGPT.
 - Downloads stay on the device. The app never sends records to an AI service.
 
 ## Storage and upgrades
