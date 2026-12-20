@@ -11,7 +11,7 @@ import {
   ArrowUp,
   ArrowDown,
 } from "lucide-react";
-import { daily, period, type Habit } from "./calendar";
+import { changeSchedule, daily, period, type Habit } from "./calendar";
 import { create, defaults, photo, type Settings } from "./storage";
 export const icons = [
   Droplets,
@@ -50,8 +50,8 @@ export function Editor({
 }) {
   const [name, setName] = useState(habit?.name ?? "");
   const [icon, setIcon] = useState(habit?.icon ?? 0);
-  const [days, setDays] = useState(habit?.plans.at(-1)?.days ?? daily);
   const current = habit?.plans.at(-1);
+  const [days, setDays] = useState(current?.days ?? daily);
   const [flexible, setFlexible] = useState(!!current?.weekly);
   const [target, setTarget] = useState(current?.weekly ?? 3);
   const [chosenStart, setStart] = useState<string>();
@@ -63,20 +63,8 @@ export function Editor({
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;
-        const active = flexible ? daily : days;
-        if (!habit)
-          return save(create(name.trim(), icon, start, active, weekly));
-        const unchanged =
-          current?.weekly === weekly &&
-          (flexible ||
-            (current?.days.length === days.length &&
-              days.every((d) => current.days.includes(d))));
-        const plans = unchanged
-          ? habit.plans
-          : [
-              ...habit.plans.filter((p) => p.from < today),
-              { from: today, days: active, weekly },
-            ];
+        if (!habit) return save(create(name.trim(), icon, start, days, weekly));
+        const plans = changeSchedule(habit, today, days, weekly);
         save({ ...habit, name: name.trim(), icon, plans });
       }}
     >
@@ -130,7 +118,9 @@ export function Editor({
         </label>
       )}
       <div className="repeatOptions">
-        <div>Repeat{habit ? " from today" : ""}</div>
+        <div>
+          Repeat{habit && (flexible ? " from this week" : " from today")}
+        </div>
         <div className="segments" role="group" aria-label="Repeat schedule">
           <button
             type="button"
@@ -190,6 +180,9 @@ export function Editor({
               ? "All 7 days"
               : "Any " + target + (target === 1 ? " day" : " days")}{" "}
             each week. Resets Monday.
+            {habit &&
+              !current?.weekly &&
+              " This week’s earlier check-ins count."}
           </p>
         )}
       </div>

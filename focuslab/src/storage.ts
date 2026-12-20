@@ -36,7 +36,7 @@ export function create(
     name,
     icon,
     start,
-    plans: [{ from: start, days, weekly }],
+    plans: [{ from: start, days: weekly ? daily : days, weekly }],
     checks: [],
   };
 }

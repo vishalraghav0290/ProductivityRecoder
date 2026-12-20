@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   stats,
+  changeSchedule,
   daily,
   period,
   scheduled,
@@ -66,4 +67,50 @@ test("fixed and flexible plans can coexist without losing past history", () => {
   h.plans.push({ from: sunday, days: [0] });
   assert.equal(stats([h], week, sunday).total, 5);
   assert.equal(stats([{ ...h, end: week[3] }], week, sunday).total, 3);
+});
+test("converting to any days includes this week’s checks and preserves past weeks", () => {
+  const start = "2026-12-07";
+  const h = {
+    ...create("Walk", 1, start, [1, 3, 5]),
+    checks: [start, week[0], week[2], week[4]],
+  };
+  const previous = period(start, "Week");
+  const before = stats([h], previous, sunday);
+  h.plans = changeSchedule(h, sunday, [1, 3, 5], 3);
+  assert.deepEqual(stats([h], previous, sunday), before);
+  assert.deepEqual(stats([h], week, sunday), { done: 3, total: 3, rate: 100 });
+  assert.equal(scheduled(h, week[1]), true);
+  assert.equal(changeSchedule(h, sunday, daily, 3), h.plans);
+  h.plans = changeSchedule(h, sunday, daily, 5);
+  assert.equal(h.plans.length, 2);
+  assert.equal(stats([h], week, sunday).rate, 60);
+  h.plans = changeSchedule(h, sunday, [0]);
+  assert.equal(stats([h], week, sunday).total, 4);
+  assert.equal(scheduled(h, "2026-12-21"), false);
+});
+
+test("one to seven days, with a midweek start and no future credit", () => {
+  for (let target = 1; target <= 7; target++) {
+    const h = { ...flexible(...week), start: week[2] };
+    h.plans = changeSchedule(
+      { ...h, plans: [{ from: h.start, days: daily }] },
+      week[4],
+      daily,
+      target,
+    );
+    assert.equal(h.plans[0].from, week[2]);
+    assert.equal(scheduled(h, week[1]), false);
+    const result = stats([h], week, week[4]);
+    assert.equal(result.total, target);
+    assert.equal(result.done, Math.min(3, target));
+    const r = report(
+      { habits: [h], journal: {} },
+      week,
+      week[4],
+      "Week",
+      false,
+    );
+    assert.deepEqual(r.summary, result);
+    assert.deepEqual(r.habits[0].completed, week.slice(2, 5));
+  }
 });

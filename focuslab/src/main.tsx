@@ -33,6 +33,7 @@ import {
   scheduled,
   stats,
   type Habit,
+  type View,
 } from "./calendar";
 import { migrate, persist, type Data } from "./storage";
 import { Appearance, Badge, Editor } from "./Editor";
@@ -55,6 +56,37 @@ function title(days: string[]) {
     month: "short",
     year: "numeric",
   }).formatRange(date(first), date(last));
+}
+
+function GoalLabel({
+  habit,
+  view,
+  through,
+  today,
+}: {
+  habit: Habit;
+  view: View;
+  through: string;
+  today: string;
+}) {
+  const target = planAt(habit, through)?.weekly;
+  if (!target) return null;
+  const days = target === 1 ? "1 day" : target + " days";
+  if (view === "Month") return <small className="quota">{days} / week</small>;
+
+  const goal = weeklyGoal(habit, through, today);
+  if (!goal) return null;
+  const met = goal.done === goal.target;
+  const progress = goal.done + "/" + goal.target;
+  const label =
+    view === "Week"
+      ? met
+        ? "Goal met"
+        : "Any " + days
+      : met
+        ? "Goal met · " + progress
+        : progress + " this week";
+  return <small className={met ? "quota met" : "quota"}>{label}</small>;
 }
 
 function App({
@@ -440,10 +472,6 @@ function App({
                       <tbody>
                         {visible.map((h) => {
                           const count = stats([h], days, today, view);
-                          const goal = planAt(h, anchor)?.weekly
-                            ? weeklyGoal(h, anchor, today)
-                            : undefined;
-                          const met = goal && goal.done === goal.target;
                           return (
                             <tr key={h.id}>
                               <th scope="row">
@@ -454,33 +482,12 @@ function App({
                                   <Badge icon={h.icon} />
                                   <span>
                                     {h.name}
-                                    {goal && (
-                                      <small
-                                        className={met ? "quota met" : "quota"}
-                                      >
-                                        {view === "Month"
-                                          ? goal.target +
-                                            (goal.target === 1
-                                              ? " day"
-                                              : " days") +
-                                            " / week"
-                                          : met
-                                            ? "Goal met · " +
-                                              goal.done +
-                                              "/" +
-                                              goal.target
-                                            : view === "Day"
-                                              ? goal.done +
-                                                "/" +
-                                                goal.target +
-                                                " this week"
-                                              : "Any " +
-                                                goal.target +
-                                                (goal.target === 1
-                                                  ? " day"
-                                                  : " days")}
-                                      </small>
-                                    )}
+                                    <GoalLabel
+                                      habit={h}
+                                      view={view}
+                                      through={last > today ? today : last}
+                                      today={today}
+                                    />
                                   </span>
                                 </button>
                               </th>

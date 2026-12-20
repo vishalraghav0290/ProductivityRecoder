@@ -47,6 +47,30 @@ export function scheduled(h: Habit, s: string) {
   return !!plan && (!!plan.weekly || plan.days.includes(date(s).getDay()));
 }
 
+export function changeSchedule(
+  h: Habit,
+  today: string,
+  days: number[],
+  weekly?: number,
+) {
+  const current = h.plans.at(-1);
+  if (
+    current?.weekly === weekly &&
+    (weekly ||
+      (current?.days.length === days.length &&
+        days.every((d) => current.days.includes(d))))
+  )
+    return h.plans;
+
+  // A weekly goal replaces this week's schedule so earlier checks count once.
+  const monday = period(today, "Week")[0];
+  const from = weekly ? (h.start > monday ? h.start : monday) : today;
+  return [
+    ...h.plans.filter((p) => p.from < from),
+    { from, days: weekly ? daily : days, weekly },
+  ];
+}
+
 // A target change adjusts this week's goal, preserving earlier check-ins.
 // A switch to fixed weekdays or an archive ends the flexible part of the week.
 export function weeklyGoal(h: Habit, s: string, today: string) {
